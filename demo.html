@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean Live · A simple group</title>
+<script src="./lean-live.js" defer></script>
+<style>body{max-width:44rem;margin:5vh auto;padding:0 1rem;background:#fbf7ec;color:#292117;font:1.22rem/1.48 Georgia,serif}h1{font-weight:500}lean-live:not(:defined){white-space:pre-wrap}</style>
+<h1>What makes a group simple?</h1>
+<p>A simple group has more than one element. Every normal subgroup is either the identity subgroup or the entire group.</p>
+<lean-live note="Select a #print line to see the declaration. Replace the name to inspect another one.">
+import Mathlib
+
+#print IsSimpleGroup
+#print Subgroup.Normal
+
+example (G : Type) [Group G] [IsSimpleGroup G]
+    (H : Subgroup G) [H.Normal] :
+    H = ⊥ ∨ H = ⊤ :=
+  IsSimpleGroup.eq_bot_or_eq_top_of_normal H
+</lean-live>
+</html>
