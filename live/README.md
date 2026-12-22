@@ -8,7 +8,7 @@ Give readers a way to **change a line of mathematics and see what Lean says**, r
 
 ![A short mathematical passage followed by the Try in Live Lean button.](docs/standalone.jpg)
 
-The [standalone example](demo.html) starts with a question about simple groups. The reader can open a working editor by pressing **Try in Live Lean**. The example below shows the same component behind a custom button in [CFSG-story](https://finite-simple-groups-atlas.cork16robust.chatgpt.site/#cyclic).
+The [standalone example](demo.html) starts with a question about simple groups. The reader can open a working editor by pressing **Try in Live Lean**. The example below shows the same component behind a custom button in [CFSG-story](https://homeowmorphism.com/CFSG-story/#cyclic).
 
 ## What a reader sees
 
@@ -54,6 +54,6 @@ From this repository, run `python3 -m http.server 8000 --bind 127.0.0.1` and vis
 
 ## Use it with a source reader
 
-The [toolkit](../README.md) also provides an offline declaration reader. [CFSG-story](https://github.com/homeowmorphism/CFSG-story) uses both. [Open the working example](https://finite-simple-groups-atlas.cork16robust.chatgpt.site/?lean=cyclic#cyclic) and choose **Live example**.
+The [toolkit](../README.md) also provides an offline declaration reader. [CFSG-story](https://github.com/homeowmorphism/CFSG-story) uses both. [Open the working example](https://homeowmorphism.com/CFSG-story/?lean=cyclic#cyclic) and choose **Live example**.
 
 Run the component tests from this directory with `node --test test.cjs`.

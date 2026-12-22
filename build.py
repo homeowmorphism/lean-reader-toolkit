@@ -33,7 +33,7 @@ topics = {
     }
 }
 theorem_url = clauses['cyclic']['source'].split('#')[0] + '#L4633-L4648'
-site = 'https://finite-simple-groups-atlas.cork16robust.chatgpt.site/'
+site = 'https://homeowmorphism.com/CFSG-story/'
 def passage(key, heading, text):
     illustration = read('illustrations/' + key + '.svg')
     return f"""<section data-lean-scope>

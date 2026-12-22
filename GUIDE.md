@@ -1,6 +1,6 @@
 # Reading Lean alongside an article
 
-The working example is [CFSG-story](https://finite-simple-groups-atlas.cork16robust.chatgpt.site/?lean=cyclic#cyclic). This link opens the passage on cyclic groups with its proof alongside it. Use `?lean=KEY#SECTION` to share an indexed passage without starting a remote session.
+The working example is [CFSG-story](https://homeowmorphism.com/CFSG-story/?lean=cyclic#cyclic). This link opens the passage on cyclic groups with its proof alongside it. Use `?lean=KEY#SECTION` to share an indexed passage without starting a remote session.
 
 For a small example you can adapt, open [demo.html](demo.html). Choose **prime order** or **five or more letters**. Follow **IsSimpleGroup** and then **Subgroup**. Back returns to the previous definition. On a narrow screen the reader opens below the text.
 
