@@ -61,7 +61,10 @@ class ReaderTest(unittest.TestCase):
         here = Path(__file__).parent
         page = (here/'demo.html').read_text()
         self.assertNotIn('<script src=',page)
-        self.assertIn('data-lean="letters"',page)
+        for key in ('cyclic', 'alternating'):
+            self.assertIn(f'data-lean="{key}"', page)
+        for filename in ('Example.lean','Alternating.lean'):
+            self.assertIn(json.dumps((here/filename).read_text(), ensure_ascii=False)[1:-1],page)
         for entry in json.loads((here/'source.json').read_text()).values():
             first, last = line_range(entry['source'])
             self.assertEqual(len(entry['code'].splitlines()),last-first+1)

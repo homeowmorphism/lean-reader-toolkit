@@ -8,13 +8,13 @@ Give readers a way to **change a line of mathematics and see what Lean says**, r
 
 ![A short mathematical passage followed by the Try in Live Lean button.](docs/standalone.jpg)
 
-The [standalone example](demo.html) starts with a question about simple groups. The reader can open a working editor by pressing **Try in Live Lean**. The example below shows the same component behind a custom button in [Atlas of Symmetry](https://finite-simple-groups-atlas.cork16robust.chatgpt.site/#cyclic).
+The [standalone example](demo.html) starts with a question about simple groups. The reader can open a working editor by pressing **Try in Live Lean**. The example below shows the same component behind a custom button in [CFSG-story](https://finite-simple-groups-atlas.cork16robust.chatgpt.site/#cyclic).
 
 ## What a reader sees
 
 **1. Read a claim.** The article below describes a clock with seven positions. The reader has opened the article’s source panel. It shows where prime order appears in Axiom’s proof. The article supplies this panel, the drawing and the link to the original file.
 
-![Cyclic groups in the Atlas of Symmetry, with a seven-position clock on the left and the published Lean source on the right.](docs/atlas-source.jpg)
+![Cyclic groups in the CFSG-story, with a seven-position clock on the left and the published Lean source on the right.](docs/atlas-source.jpg)
 
 **2. Try it.** Choose **Live example**. The component opens an editable example in the same space. Select `#print ZMod` and Lean shows its definition in the output pane, called the InfoView. Type `#print Fin` on a new line to follow the next definition.
 
@@ -30,7 +30,7 @@ Choose **Expand** for more room or **← Source** to return to the article. Reop
 - **This component** opens, resizes and hides an embedded editor. It passes the example to the chosen Lean Web service. No editor loads until the example opens.
 - **[Lean Web](https://github.com/leanprover-community/lean4web)** provides the editor, hovers, proof checking and InfoView. Following definitions depends on the project installed on that server. A Mathlib session can inspect `ZMod`. It cannot check the entire classification repository without that project and its dependencies.
 
-The default service is public. **Only use public code there.** The screenshots show the Atlas of Symmetry integration. The standalone demo below uses the component’s own button.
+The default service is public. **Only use public code there.** The screenshots show the CFSG-story integration. The standalone demo below uses the component’s own button.
 
 ## Add it to your page
 
@@ -52,9 +52,8 @@ example : (6 : ZMod 7) + 1 = 0 := by decide
 
 From this repository, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit the [standalone demo](http://127.0.0.1:8000/demo.html). For custom buttons, hosting and privacy, see the [integration guide](docs/usage.md).
 
-## Related projects
+## Use it with a source reader
 
-- [Lean Reader Toolkit](https://github.com/homeowmorphism/lean-reader-toolkit) connects a sentence to a pinned source file and provides the definition previews and Back history.
-- [Atlas of Symmetry](https://github.com/homeowmorphism/atlas-of-symmetry) is the complete site shown above. [Read the public edition](https://finite-simple-groups-atlas.cork16robust.chatgpt.site/).
+The [toolkit](../README.md) also provides an offline declaration reader. [CFSG-story](https://github.com/homeowmorphism/CFSG-story) uses both. [Open the working example](https://finite-simple-groups-atlas.cork16robust.chatgpt.site/?lean=cyclic#cyclic) and choose **Live example**.
 
-The embed works independently of both projects. Run the three component tests with `node --test test.cjs`.
+Run the component tests from this directory with `node --test test.cjs`.

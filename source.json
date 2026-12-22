@@ -1,22 +1,65 @@
 {
-  "List.get": {
-    "code": "@[implicit_reducible]\ndef List.get {α : Type u} : (as : List α) → Fin as.length → α\n  | cons a _,  ⟨0, _⟩ => a\n  | cons _ as, ⟨Nat.succ i, h⟩ => get as ⟨i, Nat.le_of_succ_le_succ h⟩",
-    "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L3233-L3236",
-    "hint": "The first case returns the head. Each later index asks for the preceding index in the tail."
+  "ZMod": {
+    "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Defs.lean#L138-L140",
+    "code": "def ZMod : ℕ → Type\n  | 0 => ℤ\n  | n + 1 => Fin (n + 1)",
+    "hint": "Residues modulo n. For a positive modulus, the representatives run from 0 to n − 1."
+  },
+  "IsSimpleGroup": {
+    "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Subgroup/Simple.lean#L37-L39",
+    "code": "class IsSimpleGroup : Prop extends Nontrivial G where\n  /-- Any normal subgroup is either `⊥` or `⊤` -/\n  eq_bot_or_eq_top_of_normal : ∀ (H : Subgroup G) [H.Normal], H = ⊥ ∨ H = ⊤",
+    "hint": "The group has more than one element. Each normal subgroup is either the identity subgroup or the whole group."
+  },
+  "Subgroup.Normal": {
+    "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Defs.lean#L601-L603",
+    "code": "class Normal : Prop where\n  /-- `H` is closed under conjugation -/\n  conj_mem : ∀ n, n ∈ H → ∀ g : G, g * n * g⁻¹ ∈ H",
+    "hint": "Conjugating any member by any group element keeps it in the subgroup."
+  },
+  "Subgroup": {
+    "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Defs.lean#L296-L298",
+    "code": "structure Subgroup (G : Type*) [Group G] extends Submonoid G where\n  /-- `G` is closed under inverses -/\n  inv_mem' {x} : x ∈ carrier → x⁻¹ ∈ carrier",
+    "hint": "A subset containing the identity and closed under multiplication and inverses."
+  },
+  "Nontrivial": {
+    "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Nontrivial/Defs.lean#L28-L30",
+    "code": "class Nontrivial (α : Type*) : Prop where\n  /-- In a nontrivial type, there exists a pair of distinct terms. -/\n  exists_pair_ne : ∃ x y : α, x ≠ y",
+    "hint": "There exist two distinct elements."
+  },
+  "alternatingGroup": {
+    "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Alternating.lean#L72-L73",
+    "code": "def alternatingGroup : Subgroup (Perm α) :=\n  sign.ker",
+    "hint": "The kernel of the sign homomorphism, consisting of even permutations."
   },
   "Fin": {
-    "code": "structure Fin (n : Nat) where\n  /-- Creates a `Fin n` from `i : Nat` and a proof that `i < n`. -/\n  mk ::\n  /--\n  The number that is strictly less than `n`.\n\n  `Fin.val` is a coercion, so any `Fin n` can be used in a position where a `Nat` is expected.\n  -/\n  val  : Nat\n  /--\n  The number `val` is strictly less than the bound `n`.\n  -/\n  isLt : LT.lt val n",
     "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L2456-L2468",
-    "hint": "A Fin n contains a natural number and a proof that it is less than n. The two fields are val and isLt."
+    "code": "structure Fin (n : Nat) where\n  /-- Creates a `Fin n` from `i : Nat` and a proof that `i < n`. -/\n  mk ::\n  /--\n  The number that is strictly less than `n`.\n\n  `Fin.val` is a coercion, so any `Fin n` can be used in a position where a `Nat` is expected.\n  -/\n  val  : Nat\n  /--\n  The number `val` is strictly less than the bound `n`.\n  -/\n  isLt : LT.lt val n",
+    "hint": "The type of natural numbers strictly smaller than n."
   },
   "Nat": {
-    "code": "inductive Nat where\n  /--\n  Zero, the smallest natural number.\n\n  Using `Nat.zero` explicitly should usually be avoided in favor of the literal `0`, which is the\n  [simp normal form](lean-manual://section/simp-normal-forms).\n  -/\n  | zero : Nat\n  /--\n  The successor of a natural number `n`.\n\n  Using `Nat.succ n` should usually be avoided in favor of `n + 1`, which is the [simp normal\n  form](lean-manual://section/simp-normal-forms).\n  -/\n  | succ (n : Nat) : Nat",
     "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1357-L1371",
-    "hint": "Zero is a natural number. Applying succ to any natural number gives the next one."
+    "code": "inductive Nat where\n  /--\n  Zero, the smallest natural number.\n\n  Using `Nat.zero` explicitly should usually be avoided in favor of the literal `0`, which is the\n  [simp normal form](lean-manual://section/simp-normal-forms).\n  -/\n  | zero : Nat\n  /--\n  The successor of a natural number `n`.\n\n  Using `Nat.succ n` should usually be avoided in favor of `n + 1`, which is the [simp normal\n  form](lean-manual://section/simp-normal-forms).\n  -/\n  | succ (n : Nat) : Nat",
+    "hint": "Natural numbers, built from zero and the successor operation."
   },
-  "List": {
-    "code": "inductive List (α : Type u) where\n  /-- The empty list, usually written `[]`. -/\n  | nil : List α\n  /--\n  The list whose first element is `head`, where `tail` is the rest of the list.\n  Usually written `head :: tail`.\n  -/\n  | cons (head : α) (tail : List α) : List α",
-    "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L3116-L3123",
-    "hint": "A list is either empty or made by putting one element in front of another list."
+  "Nat.Prime": {
+    "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Prime/Defs.lean#L41-L42",
+    "code": "def Prime (p : ℕ) :=\n  Irreducible p",
+    "hint": "A natural number at least two whose only positive divisors are one and itself."
+  },
+  "Multiplicative": {
+    "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/TypeTags/Basic.lean#L43-L43",
+    "code": "def Multiplicative (α : Type*) := α",
+    "hint": "Keeps the same elements and lets addition be written as multiplication."
+  },
+  "Finite": {
+    "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Finite/Defs.lean#L101-L102",
+    "code": "class inductive Finite (α : Sort*) : Prop\n  | intro {n : ℕ} : α ≃ Fin n → Finite _",
+    "hint": "A type is finite if it can be put in bijection with Fin n for some natural number n."
+  },
+  "cyclic": {
+    "source": "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4636-L4638",
+    "code": "    (∀ p : ℕ, p.Prime →\n      Finite (Multiplicative (ZMod p)) ∧ Nontrivial (Multiplicative (ZMod p)) ∧\n        IsSimpleGroup (Multiplicative (ZMod p))) ∧"
+  },
+  "alternating": {
+    "source": "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4639-L4641",
+    "code": "    (∀ n : ℕ, 5 ≤ n →\n      Finite (alternatingGroup (Fin n)) ∧ Nontrivial (alternatingGroup (Fin n)) ∧\n        IsSimpleGroup (alternatingGroup (Fin n))) ∧"
   }
 }

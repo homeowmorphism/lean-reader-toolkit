@@ -189,6 +189,15 @@ for(const el of document.querySelectorAll('[data-lean]')){
   if(e.key==='Enter'||e.key===' '){e.preventDefault();display(el,keyPhrase(el))}
  })
 }
+// A shared link can open a local, indexed passage. It never launches Live Lean.
+const requested=new URLSearchParams(location.search).get('lean')
+if(requested)window.addEventListener('load',()=>requestAnimationFrame(()=>{
+ const scope=document.getElementById(location.hash.slice(1))||document
+ const target=[...scope.querySelectorAll('[data-lean]')].find(el=>el.dataset.lean===requested)
+ if(active||!target||!target.getClientRects().length)return
+ target.scrollIntoView({block:'center',behavior:'instant'})
+ display(target,keyPhrase(target))
+}),{once:true})
 window.addEventListener('hashchange',()=>{
  if(active&&(!active.getClientRects().length))close(false)
 })
