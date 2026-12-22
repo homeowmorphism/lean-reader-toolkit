@@ -23,10 +23,11 @@
       const root = this.attachShadow({mode:'open'})
       root.innerHTML = `
         <style>
-          :host{--accent:var(--lean-ink,#164661);--line:var(--lean-line,#a2b2b7);--paper:var(--lean-paper,#fcfaf1);display:block;min-width:0;color:var(--accent);font:15px/1.36 system-ui,sans-serif}
+          :host{position:relative;--accent:var(--lean-ink,#164661);--line:var(--lean-line,#a2b2b7);--paper:var(--lean-paper,#fcfaf1);display:block;min-width:0;color:var(--accent);font:15px/1.36 system-ui,sans-serif}
           :host([hidden]),[hidden]{display:none!important}
           *{box-sizing:border-box}
           .surface{height:var(--lean-height,min(82dvh,760px));min-height:260px;background:var(--paper);display:flex;flex-direction:column}
+          .surface[inert]{visibility:hidden;pointer-events:none;position:absolute;inset:0 auto auto 0;width:100%;overflow:hidden}
           :host([expanded]) .surface{position:fixed;inset:0;height:100dvh;z-index:9999}
           :host([expanded]) iframe{width:min(100%,1000px);margin-inline:auto}
           .bar{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 14px;border-bottom:1px solid var(--line)}
@@ -74,6 +75,7 @@
       this.partEl('.back').textContent = '← ' + (options.back || from('back') || 'Back')
       this.partEl('a').href = src
       this.partEl('.surface').hidden = false
+      this.partEl('.surface').inert = false
       this.partEl('.start').hidden = true
       this.setAttribute('open','')
       if (!this.frame || this.source !== src) {
@@ -111,7 +113,9 @@
       if(!this.hasAttribute('open')) return
       this.expand(false)
       this.removeAttribute('open')
-      this.partEl('.surface').hidden = true
+      // Keep a mounted editor measurable when returning to the article.
+      // A zero-size viewport makes Monaco mismeasure the editor on resume.
+      this.partEl('.surface').inert = true
       this.partEl('.start').hidden = this.hasAttribute('external')
       this.signal('close')
       const target = this.hasAttribute('external') ? this.previous : this.partEl('.start')
@@ -123,7 +127,7 @@
       this.frame = null
       this.source = null
     }
-    dispose() {this.close();this.destroyFrame()}
+    dispose() {this.close();this.destroyFrame();this.partEl('.surface').hidden=true}
   }
   customElements.define('lean-live',LeanLive)
 })()
