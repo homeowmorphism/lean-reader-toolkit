@@ -1,0 +1,22 @@
+{
+  "List.get": {
+    "code": "@[implicit_reducible]\ndef List.get {α : Type u} : (as : List α) → Fin as.length → α\n  | cons a _,  ⟨0, _⟩ => a\n  | cons _ as, ⟨Nat.succ i, h⟩ => get as ⟨i, Nat.le_of_succ_le_succ h⟩",
+    "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L3233-L3236",
+    "hint": "The first case returns the head. Each later index asks for the preceding index in the tail."
+  },
+  "Fin": {
+    "code": "structure Fin (n : Nat) where\n  /-- Creates a `Fin n` from `i : Nat` and a proof that `i < n`. -/\n  mk ::\n  /--\n  The number that is strictly less than `n`.\n\n  `Fin.val` is a coercion, so any `Fin n` can be used in a position where a `Nat` is expected.\n  -/\n  val  : Nat\n  /--\n  The number `val` is strictly less than the bound `n`.\n  -/\n  isLt : LT.lt val n",
+    "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L2456-L2468",
+    "hint": "A Fin n contains a natural number and a proof that it is less than n. The two fields are val and isLt."
+  },
+  "Nat": {
+    "code": "inductive Nat where\n  /--\n  Zero, the smallest natural number.\n\n  Using `Nat.zero` explicitly should usually be avoided in favor of the literal `0`, which is the\n  [simp normal form](lean-manual://section/simp-normal-forms).\n  -/\n  | zero : Nat\n  /--\n  The successor of a natural number `n`.\n\n  Using `Nat.succ n` should usually be avoided in favor of `n + 1`, which is the [simp normal\n  form](lean-manual://section/simp-normal-forms).\n  -/\n  | succ (n : Nat) : Nat",
+    "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1357-L1371",
+    "hint": "Zero is a natural number. Applying succ to any natural number gives the next one."
+  },
+  "List": {
+    "code": "inductive List (α : Type u) where\n  /-- The empty list, usually written `[]`. -/\n  | nil : List α\n  /--\n  The list whose first element is `head`, where `tail` is the rest of the list.\n  Usually written `head :: tail`.\n  -/\n  | cons (head : α) (tail : List α) : List α",
+    "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L3116-L3123",
+    "hint": "A list is either empty or made by putting one element in front of another list."
+  }
+}

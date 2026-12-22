@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where is the A? · Lean reader</title>
+<style>:where(:root){--blue:#224961;--ink:#261e15;--roman:Georgia,serif;--sans:system-ui,sans-serif;--russet:#8b3023}
+:where(#lean-margin,#lean-margin *,#declaration-tip,.view-lean){box-sizing:border-box}
+:where(#lean-margin button,.view-lean){cursor:pointer;color:inherit;background:transparent;border:0;padding:0;font:inherit}
+:where(#lean-margin h2,#lean-margin h3,#lean-margin p,#declaration-tip p){margin:0}
+/* A blue marginal citation inherits the rhythm of the surrounding text. */
+.claim{cursor:pointer;text-underline-offset:.16em;touch-action:manipulation}
+.claim[aria-expanded=false]:is(:hover,:focus-visible){text-decoration:underline dotted #37617a 1px}
+.claim[aria-expanded=true]:not(:has(.linked)) .ink-link{background:#c9dfea}
+.claim:is(:hover,:focus-visible,[aria-expanded=true]) .lean-cue{text-decoration:underline;text-underline-offset:.14em}
+#lean-margin[hidden]{display:none}
+.with-lean{--folio:clamp(350px,40vw,520px);padding-right:var(--folio);overflow-anchor:none}
+#lean-margin{position:fixed;inset:0 0 0 auto;z-index:15;width:var(--folio);height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fcf9ef;border-left:1px solid #97a3a0;box-shadow:-5px 0 20px #39270c14;--gutter:clamp(18px,2vw,29px)}
+.margin-head{display:flex;align-items:center;justify-content:space-between;padding:7px var(--gutter);color:var(--blue);font:650 .88rem/1.2 var(--sans);text-transform:uppercase;letter-spacing:.16em;border-bottom:3px double #abb5af}
+.margin-head{gap:14px}
+.margin-head span{flex-shrink:0;font-size:.8rem;letter-spacing:.1em}
+#lean-margin #lean-heading{font-family:var(--roman);font-size:1.53rem;flex:1;text-transform:none;font-weight:550;letter-spacing:-.02em;line-height:1.12;padding:9px 0}
+#lean-margin:has(#lean-back:not([hidden])) #lean-heading{font-size:1.04rem;letter-spacing:0}
+#close-lean{flex-shrink:0}
+#close-lean{font:400 1.75rem/1 var(--sans);width:42px;height:40px;margin-right:-10px;color:var(--blue)}
+#close-lean:hover{color:var(--russet)}
+.margin-body{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding:12px var(--gutter) 30px}
+#lean-heading{color:var(--blue);font-size:clamp(1.65rem,2.3vw,2rem);overflow-wrap:anywhere}
+#lean-hint,#lean-info p{font-size:1.09rem;line-height:1.35;margin:10px 0 0;overflow-wrap:anywhere}
+#lean-sections:not(:empty){display:flex;flex-wrap:wrap;gap:4px 15px;margin:0 0 15px;border-bottom:1px solid #b6c2c3}
+#lean-sections button{color:var(--blue);font:520 .96rem/1.25 var(--sans);padding:5px 0 7px;overflow-wrap:anywhere;border-bottom:2px solid transparent;margin-bottom:-1px}
+#lean-sections button[aria-pressed=true],#lean-sections button:hover{color:#15384d;border-color:currentColor}
+#lean-sections button[aria-pressed=true]{font-weight:650}
+.code-reference,.margin-base{display:flex;align-items:baseline;justify-content:space-between;gap:7px 12px;flex-wrap:wrap;margin:18px 0 8px}
+#lean-margin a{color:#154f72;text-decoration-thickness:1px}
+#lean-margin a:hover{color:var(--russet)}
+#lean-file,#lean-revision{font:460 .87rem/1.3 var(--sans);color:#465658;min-width:0;overflow-wrap:anywhere}
+#lean-file{flex:1 1 120px}
+#lean-original,.margin-base a{font:560 .95rem/1.4 var(--sans);white-space:nowrap}
+#lean-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:13px 9px 14px 12px;border-left:2px solid #527994;background:#355e7c0e;max-height:44vh;overflow:auto;tab-size:2;line-height:1.52;font-size:.84rem;color:#202c35}
+#lean-text code{font:inherit;font-family:'SFMono-Regular',Consolas,monospace}
+#lean-text b{font-weight:620;color:#195c89}
+#lean-revision{display:block;margin-top:6px;font-size:.81rem}
+#lean-info h3{color:var(--blue);font-size:1.29rem;letter-spacing:-.012em;margin:20px 0 4px}
+#lean-info p{margin-top:6px}
+.margin-base{border-top:1px solid #b6c2c3;padding-top:13px}
+@media(max-width:760px){
+.with-lean{padding-right:0;padding-bottom:57vh}
+#lean-margin{inset:auto 0 0;width:100%;height:56vh;height:56dvh;border:0;border-top:1px solid #97a3a0;box-shadow:0 -5px 18px #39270c17}
+.margin-head{padding-block:1px}.margin-body{padding-top:15px}
+#lean-heading{font-size:1.5rem}#lean-hint,#lean-info p{font-size:1.03rem}
+#lean-text{font-size:.8rem;max-height:none}.code-reference{margin-top:11px}
+}
+@media print{#lean-margin,.lean-cue{display:none}.with-lean{padding:0}.claim[aria-expanded=true]{background:none;color:inherit}}
+.claim{padding-block:.12em}
+.lean-cue{margin-left:.1em}
+.claim .linked{background-color:#b6d5e5;color:#123952}
+.claim[aria-expanded=true] [data-word]:hover{text-decoration:underline solid #2e5e78 1px}
+#lean-text [data-word][role=button]{cursor:pointer;display:inline;text-align:left;white-space:inherit;overflow-wrap:anywhere;text-decoration:underline dotted #64829a 1px;text-underline-offset:.2em;color:inherit}
+#lean-text [data-word][role=button]:hover,#lean-text .matched{background:#c5dce9;color:#143c54;text-decoration:none}
+#lean-text code{overflow-wrap:anywhere}
+#lean-margin.parallel #lean-hint{min-height:0}
+#lean-margin .margin-base a{font-size:.9rem}
+#lean-margin .margin-base{row-gap:10px}
+@media(max-width:760px){#lean-margin.parallel #lean-hint{min-height:0}}
+
+/* A marked phrase opens a facing source. Keep the rest of the sentence in type. */
+.assist{position:absolute;width:1px;height:1px;overflow:hidden;padding:0;clip-path:inset(50%);white-space:nowrap}
+.lean-icon{flex-shrink:0;pointer-events:none}
+.claim[aria-expanded=false]:is(:hover,:focus-visible){text-decoration:none}
+.claim{padding-block:.1em}
+.ink-link,.note-lean{color:#124f71;text-decoration:underline;text-decoration-color:#346681;text-decoration-thickness:1px;text-underline-offset:.16em;text-decoration-skip-ink:auto}
+.ink-link .lean-icon{display:inline-block;margin-left:.16em;width:.87em;height:.77em;vertical-align:-.025em}
+.claim .note-lean{white-space:nowrap;font:600 .83em/1.25 var(--sans)}
+.claim .note-lean svg{width:1.05em;height:.9em;vertical-align:-.05em}
+.claim:is(:hover,:focus-visible) .ink-link,.claim:is(:hover,:focus-visible) .note-lean,.claim[aria-expanded=true]:not(:has(.linked)) .ink-link{color:#063c5d;background:#3c7e9b1f;text-decoration-thickness:2px}
+.claim:focus-visible,.view-lean:focus-visible{outline-color:#1b5672}
+.claim[aria-expanded=true] [data-word]{cursor:pointer}
+.claim[aria-expanded=true] [data-word]:not(.linked):hover{text-decoration:underline;text-underline-offset:.16em}
+.ink-link svg{vertical-align:baseline}
+#lean-file{flex:1 1 auto}
+html:has(.with-lean){overflow-anchor:none}
+#lean-margin a:focus-visible{outline-color:#1e5273}
+.claim .linked{color:#13384a;background:#b1d3e1}
+.view-lean{display:inline-flex;align-items:center;justify-content:center;gap:9px;font:540 1.08rem/1.25 var(--roman);letter-spacing:-.007em;color:#fffbee;background:#204f69;box-shadow:inset 0 0 0 3px #204f69,inset 0 0 0 4px #b8daea55;border:1px solid #13354a;border-radius:3px;min-height:42px;padding:9px 17px;margin:16px 0 0}
+.view-lean:is(:hover,:focus-visible,[aria-expanded=true]){background:#0c344a;box-shadow:inset 0 0 0 3px #0c344a,inset 0 0 0 4px #c1dbe880}
+.view-lean:active{transform:translateY(1px)}
+.view-lean .lean-icon{height:1.02em;width:1.14em}
+#lean-text mark{background:#c7e0e9;color:#143c54}
+#lean-margin .margin-body{scrollbar-gutter:stable}
+#lean-text button:focus-visible{outline:2px solid #175175;outline-offset:1px}
+#lean-sections button{min-height:36px}
+#lean-sections button[aria-pressed=true]{font-weight:600}
+.with-lean{--folio:clamp(350px,36vw,446px)}
+@media print{.view-lean,.lean-icon,.note-lean,.assist{display:none}.ink-link{color:inherit;text-decoration:none}}
+/* Lean names link to their declarations. Keep the preview outside the code scroller. */
+#lean-margin [hidden],#declaration-tip[hidden]{display:none!important}
+#lean-back{display:block;max-width:100%;text-align:left;color:var(--blue);font:550 .98rem/1.32 var(--sans);overflow-wrap:anywhere;padding:4px 0 9px;margin-bottom:15px;border-bottom:1px solid #a8b7b6;width:100%}
+#lean-back:hover{color:var(--russet)}
+#lean-guide{font:430 .88rem/1.35 var(--sans);color:#435c67;margin:9px 0 0}
+#lean-text{margin:15px 0 0;background:#eef1f0;padding:14px;border:0;line-height:1.62}
+#lean-hint{margin:0;line-height:1.38;font-size:1.12rem}
+#lean-back{margin:0 0 12px}
+.reader-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 15px;margin:16px 0}
+#lean-margin #launch-lean{margin:0 0 0 auto;font-size:.94rem;font-weight:530;min-height:36px}
+#lean-more{color:#365b6b;font:480 .94rem/1.35 var(--sans);width:100%;display:flex;justify-content:space-between;text-align:left;border-top:1px solid #bac3bf;padding:13px 0}
+#lean-more:after{content:'⌄'}
+#lean-more[aria-expanded=true]:after{content:'⌃'}
+#lean-details #lean-info h3{margin-top:0}
+#lean-details .margin-base{margin-top:10px;padding-top:5px;border:0}
+@media(max-width:760px){#lean-margin .margin-body{padding-top:9px}#lean-margin #lean-heading{font-size:1.28rem}#lean-margin #lean-text{font-size:.8rem;padding:11px}#lean-margin #lean-hint{font-size:1.03rem}}
+#lean-guide span+span{display:none}
+@media(hover:none),(pointer:coarse){#lean-guide span:first-child{display:none}#lean-guide span+span{display:inline}}
+#lean-text [data-word]{cursor:pointer}
+#lean-margin #lean-text .lean-name{font:inherit;color:#134f6d;text-decoration:underline dotted #7c9baa;text-underline-offset:.19em;text-decoration-thickness:1px;white-space:inherit;overflow-wrap:anywhere}
+#lean-margin #lean-text .lean-name:is(:hover,:focus-visible,[aria-describedby]){color:#073657;background:#b9daeb;text-decoration:underline solid #164862}
+#lean-text .matched{box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#lean-text .matched .lean-name{font-weight:560}
+#lean-margin:has(#lean-back:not([hidden])) #lean-hint{min-height:0}
+#lean-margin:has(#lean-back:not([hidden])) #lean-heading{font:560 1.18rem/1.34 ui-monospace,monospace}
+#declaration-tip{position:fixed;z-index:50;color:var(--ink);background:#fffdf4;border:1px solid #899eaa;border-top:2px solid #1e526f;box-shadow:0 5px 19px #192c3529;padding:13px 15px;overflow-wrap:anywhere;max-height:65dvh;overflow:auto;overscroll-behavior:contain}
+#declaration-tip strong{display:block;color:#154867;font:600 .94rem/1.3 ui-monospace,monospace}
+#declaration-tip code{display:block;font:.82rem/1.4 ui-monospace,monospace;white-space:pre-wrap;margin-top:9px}
+#declaration-tip p{font-size:1.04rem;line-height:1.26;margin-top:9px}
+#declaration-tip p:empty{display:none}
+#declaration-tip small{color:#3e5964;display:block;margin-top:10px;border-top:1px solid #ccd3cc;padding-top:7px;font:.89rem/1.2 var(--sans)}
+@media print{#declaration-tip{display:none}}
+/* The live window overlays the reader so source position and selection survive the switch. */
+#launch-lean{display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font:600 .98rem/1.2 var(--sans);color:var(--blue);border:1px solid #93a8ae;padding:5px 10px;border-radius:3px;margin-left:auto;margin-right:15px}
+#launch-lean:hover,#launch-lean:focus-visible{background:var(--blue);color:#fff}
+#live-lean{position:absolute;inset:0;display:block;visibility:hidden;pointer-events:none;--lean-paper:#fcf9ef;--lean-ink:var(--blue);--lean-height:100%;background:var(--lean-paper)}
+#live-lean[open]{visibility:visible;pointer-events:auto;z-index:2}
+#lean-margin:has(#live-lean[open]) .margin-head{visibility:hidden}
+#lean-margin:has(#live-lean[expanded]){width:100%;height:100dvh}
+html:has(#live-lean[expanded]){overflow:hidden}
+@media(max-width:760px){#lean-margin:has(#live-lean[open]){height:90dvh}#lean-margin:has(#live-lean[expanded]){height:100dvh}}
+
+/* Paired English and Lean phrases. */
+:where([data-lean-parallel] button){cursor:pointer;font:inherit;padding:0;background:transparent;border:0}
+.reading .translation{margin:12px 0;font-size:1.33rem;line-height:1.52;color:var(--ink);letter-spacing:0}
+.reading .term{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:1px;text-underline-offset:.2em;display:inline;text-align:left;white-space:inherit;overflow-wrap:anywhere;max-width:100%}
+.reading .term[aria-pressed="true"],.reading .term:hover{background:#e9c97861;text-decoration-style:solid;text-decoration-color:var(--gold,#ad8742);box-shadow:0 0 0 2px #e9c97861}
+.reading .term[aria-pressed="true"]{text-decoration-thickness:2px}
+.reading .snippet{display:block;white-space:pre-wrap;color:var(--blue);font-size:.97rem;line-height:1.76;border-left:2px solid var(--blue);padding:12px 15px;background-color:#3656730a}
+.reading .gloss{font-size:1.12rem;margin:13px 0 0;color:var(--muted,#4d5053);line-height:1.42;letter-spacing:0}
+
+body{margin:0;background:#faf7ef;color:#29241e;font:1.22rem/1.52 Georgia,serif}
+main{margin:auto;width:min(85%,34rem);padding:clamp(32px,9vh,88px) 0}
+header{border-top:3px double #ae9f86;padding-top:16px;color:#873522;letter-spacing:.18em;font:600 .77rem/1.5 system-ui;text-transform:uppercase}
+h1{margin:.48em 0 .53em;letter-spacing:-.045em;font-weight:500;line-height:1.06;font-size:clamp(2.2rem,6vw,3.8rem)}
+figure{display:flex;gap:clamp(4px,1.3vw,12px);margin:25px 0 15px}
+figure span{width:min(21%,5.1rem);text-align:center}
+figure b{border:1px solid #ae9f88;border-radius:3px;display:block;font-size:2rem;line-height:1.8;font-weight:400}
+figure small{font:500 1rem/1.85 system-ui;color:#625c52}
+figure .chosen b{background:#1e4e69;color:white;border-color:#153d55}figure .chosen small{color:#1e4e69;font-weight:750}
+p{margin:.85em 0}.view-lean{margin-top:0}footer{font-size:1rem;color:#4c504e;margin-top:2em;border-top:1px solid #bcae96}
+footer a{color:#174969}footer small{display:block;font: .82rem/1.5 system-ui}
+</style></head><body><main>
+<header>Lean 4  /  A reading example</header>
+<h1>Where is the A in LEAN?</h1>
+<figure aria-label="The letters L, E, A, N have indices 0, 1, 2, 3.">
+<span class=""><b>L</b><small>0</small></span><span class=""><b>E</b><small>1</small></span><span class="chosen"><b>A</b><small>2</small></span><span class=""><b>N</b><small>3</small></span>
+</figure>
+<p>Count the letters from zero. The A is at position 2. What happens if you ask for position 4?</p>
+<p><span class="claim" tabindex="0" role="button" aria-expanded="false" aria-controls="lean-margin" data-lean="letters" title="View in Lean">Lean asks you to supply <span class="ink-link"><span data-word="0">a position within the list</span>&#8288;<svg class="lean-icon" width="21" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.8 1.8 10 7 15.2M17 4.8l5.2 5.2-5.2 5.2M14.5 2l-5 16"/></svg></span>.<span class="assist"> View in Lean</span></span> To select the A, you give it the number 2 and a proof that 2 is less than 4. For position 4, there’s no such proof.</p>
+<button type="button" class="view-lean" data-open-lean="letters" aria-expanded="false" aria-controls="lean-margin"><svg class="lean-icon" width="21" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.8 1.8 10 7 15.2M17 4.8l5.2 5.2-5.2 5.2M14.5 2l-5 16"/></svg><span>View in Lean</span></button>
+<footer><p>Follow <b>Fin</b> in the source, then <b>Nat</b>. Use Back to return to the list.</p>
+<small>Source excerpts from <a href="https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L3233-L3236">Lean 4.36.0</a> by Leonardo de Moura and Mario Carneiro. © 2020 Microsoft Corporation. <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>. The optional live exercise connects to live.lean-lang.org.</small></footer>
+</main><aside id="lean-margin" hidden aria-label="Lean source" tabindex="-1">
+<div class="margin-head"><span>Lean 4</span><h2 id="lean-heading"></h2><button type="button" id="close-lean" aria-label="Close Lean source" title="Close (Esc)">×</button></div>
+<lean-live id="live-lean" external back="Source" label="Live Lean editor and proof messages"></lean-live>
+<div class="margin-body">
+<button id="lean-back" type="button" hidden></button>
+<div id="lean-sections" role="group" aria-label="Related declarations"></div>
+<p id="lean-hint" aria-live="polite"></p>
+<pre id="lean-text" tabindex="0" aria-label="Lean source excerpt" aria-describedby="lean-guide"><code></code></pre>
+<div id="lean-guide"><span>Hover over a name to preview it. Click to follow it.</span><span>Tap an underlined name to see its definition.</span></div>
+<div class="reader-actions"><a id="lean-original" target="_blank" rel="noopener">Open source ↗</a><button type="button" id="launch-lean" hidden title="Try a separate exercise with Live Lean" aria-controls="live-lean"><svg width="12" height="12" viewBox="0 0 13 14" aria-hidden="true"><path d="M2 1.5L11 7 2 12.5Z" fill="currentColor"/></svg>Live example</button></div>
+<button id="lean-more" type="button" aria-controls="lean-details" aria-expanded="false">Source details</button>
+<div id="lean-details" hidden><div id="lean-info"></div><div class="code-reference"><span id="lean-file"></span><span id="lean-revision"></span></div>
+<div class="margin-base"><a id="lean-related" hidden target="_blank" rel="noopener">Related source ↗</a><a id="lean-folder" target="_blank" rel="noopener">Browse folder ↗</a></div></div></div></aside>
+<div id="declaration-tip" role="tooltip" hidden><strong></strong><code></code><p></p><small></small></div>
+<script>// A single-file component. All Lean evaluation is performed by the selected Lean Web server.
+;(function () {
+  'use strict'
+  function editorURL(code, project = 'mathlib-stable', server = 'https://live.lean-lang.org/') {
+    const url = new URL(server)
+    const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+    if ((url.protocol !== 'https:' && !(loopback && url.protocol === 'http:')) ||
+        url.username || url.password) throw new TypeError('Use a trusted HTTPS Lean Web server')
+    if (!/^[\w.-]+$/.test(project)) throw new TypeError('Invalid Lean Web project name')
+    url.search = '?mobile=true&wordWrap=true&theme=light'
+    url.hash = 'project=' + encodeURIComponent(project) + '&code=' + encodeURIComponent(code)
+    return url.href
+  }
+  if (typeof module === 'object' && module.exports) {
+    module.exports = {editorURL}
+    return
+  }
+  if (customElements.get('lean-live')) return
+  class LeanLive extends HTMLElement {
+    static editorURL = editorURL
+    constructor() {
+      super()
+      const root = this.attachShadow({mode:'open'})
+      root.innerHTML = `
+        <style>
+          :host{position:relative;--accent:var(--lean-ink,#164661);--line:var(--lean-line,#a2b2b7);--paper:var(--lean-paper,#fcfaf1);display:block;min-width:0;color:var(--accent);font:15px/1.36 system-ui,sans-serif}
+          :host([hidden]),[hidden]{display:none!important}
+          *{box-sizing:border-box}
+          .surface{height:var(--lean-height,min(82dvh,760px));min-height:260px;background:var(--paper);display:flex;flex-direction:column}
+          .surface[inert]{visibility:hidden;pointer-events:none;position:absolute;inset:0 auto auto 0;width:100%;overflow:hidden}
+          :host([expanded]) .surface{position:fixed;inset:0;height:100dvh;z-index:9999}
+          :host([expanded]) iframe{width:min(100%,1000px);margin-inline:auto}
+          .bar{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 14px;border-bottom:1px solid var(--line)}
+          button,a{background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:6px 2px;border:0;white-space:nowrap;text-decoration:none}
+          button:hover,a:hover{text-decoration:underline;text-underline-offset:4px}
+          :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+          .back{margin-right:auto}.start{border:1px solid var(--line);padding:7px 12px}
+          .note{padding:10px 16px 11px;font-size:14px;color:#344950;line-height:1.38;overflow-wrap:anywhere}
+          .note:empty{display:none}
+          .status{padding:6px 16px;font-size:13px}
+          iframe{display:block;flex:1;width:100%;min-height:0;border:0;border-top:1px solid var(--line);background:white}
+          @media(max-width:380px){.bar{gap:8px;padding-inline:9px}button,a{font-size:13px}.note{padding:7px 10px}}
+          @media print{:host{display:none!important}}
+        </style>
+        <button type="button" class="start">▷ Try in Live Lean</button>
+        <section class="surface" aria-label="Live Lean" hidden>
+          <div class="bar">
+            <button type="button" class="back">← Back</button>
+            <button type="button" class="expand" aria-pressed="false">Expand</button>
+            <a target="_blank" rel="noopener noreferrer" title="Open the original example in Live Lean in a new tab">New tab ↗</a>
+          </div>
+          <div class="note"></div>
+          <div class="status" role="status">Connecting to Lean…</div>
+        </section>`
+      this.partEl = s => root.querySelector(s)
+      this.partEl('.start').onclick = () => this.open()
+      this.partEl('.back').onclick = () => this.close()
+      this.partEl('.expand').onclick = () => this.expand(!this.hasAttribute('expanded'))
+      root.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && this.hasAttribute('open')) {
+          e.stopPropagation()
+          if (this.hasAttribute('expanded')) this.expand(false)
+          else this.close()
+        }
+      })
+    }
+    connectedCallback() { this.partEl('.start').hidden = this.hasAttribute('external') || this.hasAttribute('open') }
+    disconnectedCallback() { this.dispose() }
+    open(options = {}) {
+      const from = attr => this.getAttribute(attr) || undefined
+      const code = options.code ?? this.textContent.trim()
+      const src = editorURL(code,options.project || from('project'),options.server || from('server'))
+      if (!this.hasAttribute('open')) this.previous = document.activeElement
+      this.partEl('.note').textContent = options.note ?? from('note') ?? ''
+      this.partEl('.back').textContent = '← ' + (options.back || from('back') || 'Back')
+      this.partEl('a').href = src
+      this.partEl('.surface').hidden = false
+      this.partEl('.surface').inert = false
+      this.partEl('.start').hidden = true
+      this.setAttribute('open','')
+      if (!this.frame || this.source !== src) {
+        this.destroyFrame()
+        const frame = document.createElement('iframe')
+        frame.title = options.title || from('label') || 'Lean 4 editor and InfoView'
+        frame.referrerPolicy = 'no-referrer'
+        frame.src = src
+        const status = this.partEl('.status')
+        status.textContent = 'Connecting to Lean…'
+        status.hidden = false
+        this.timeout = setTimeout(() => {
+          status.textContent = 'If the editor is unavailable, open the original example above.'
+        },12000)
+        frame.addEventListener('load',() => {
+          if (this.frame !== frame) return
+          clearTimeout(this.timeout)
+          status.hidden = true // Document loaded. This does not establish a proof result.
+        })
+        this.source = src
+        this.frame = frame
+        this.partEl('.surface').append(frame)
+      }
+      this.partEl('.back').focus({preventScroll:true})
+      this.signal('open')
+    }
+    signal(action) {this.dispatchEvent(new CustomEvent('lean-'+action,{bubbles:true}))}
+    expand(on=true) {
+      this.toggleAttribute('expanded',on)
+      this.partEl('.expand').setAttribute('aria-pressed',String(on))
+      this.partEl('.expand').textContent = on ? 'Shrink' : 'Expand'
+      this.signal('resize')
+    }
+    close() {
+      if(!this.hasAttribute('open')) return
+      this.expand(false)
+      this.removeAttribute('open')
+      // Keep a mounted editor measurable when returning to the article.
+      // A zero-size viewport makes Monaco mismeasure the editor on resume.
+      this.partEl('.surface').inert = true
+      this.partEl('.start').hidden = this.hasAttribute('external')
+      this.signal('close')
+      const target = this.hasAttribute('external') ? this.previous : this.partEl('.start')
+      if (target?.isConnected) target.focus({preventScroll:true})
+    }
+    destroyFrame() {
+      clearTimeout(this.timeout)
+      this.frame?.remove()
+      this.frame = null
+      this.source = null
+    }
+    dispose() {this.close();this.destroyFrame();this.partEl('.surface').hidden=true}
+  }
+  customElements.define('lean-live',LeanLive)
+})()
+</script>
+<script>;(()=>{
+'use strict'
+const folios={"letters": {"title": "Finding a letter", "hint": "The first case returns the head. Each later index asks for the preceding index in the tail.", "sections": [["List.get", "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L3233-L3236"]], "gloss": [["Fin as.length", "The position comes with a proof that it is smaller than the length of this list."]], "defaultWord": 0, "scope": "Given a list of elements of any type and a position within its bounds, List.get returns the element at that position.", "example": "#print List.get\n#print Fin\n#eval [\"L\", \"E\", \"A\", \"N\"].get ⟨2, by decide⟩\n\nexample : [\"L\", \"E\", \"A\", \"N\"].get ⟨2, by decide⟩ = \"A\" := rfl\n", "exampleNote": "Try changing the index 2 to 4 in the #eval line. The required proof of 4 \u003c 4 fails."}};
+const extracts={"https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L3233-L3236": "@[implicit_reducible]\ndef List.get {α : Type u} : (as : List α) → Fin as.length → α\n  | cons a _,  ⟨0, _⟩ => a\n  | cons _ as, ⟨Nat.succ i, h⟩ => get as ⟨i, Nat.le_of_succ_le_succ h⟩"};
+const declarations={"symbols": {"List.get": {"code": "@[implicit_reducible]\ndef List.get {α : Type u} : (as : List α) → Fin as.length → α\n  | cons a _,  ⟨0, _⟩ => a\n  | cons _ as, ⟨Nat.succ i, h⟩ => get as ⟨i, Nat.le_of_succ_le_succ h⟩", "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L3233-L3236", "hint": "The first case returns the head. Each later index asks for the preceding index in the tail."}, "Fin": {"code": "structure Fin (n : Nat) where\n  /-- Creates a `Fin n` from `i : Nat` and a proof that `i \u003c n`. -/\n  mk ::\n  /--\n  The number that is strictly less than `n`.\n\n  `Fin.val` is a coercion, so any `Fin n` can be used in a position where a `Nat` is expected.\n  -/\n  val  : Nat\n  /--\n  The number `val` is strictly less than the bound `n`.\n  -/\n  isLt : LT.lt val n", "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L2456-L2468", "hint": "A Fin n contains a natural number and a proof that it is less than n. The two fields are val and isLt."}, "Nat": {"code": "inductive Nat where\n  /--\n  Zero, the smallest natural number.\n\n  Using `Nat.zero` explicitly should usually be avoided in favor of the literal `0`, which is the\n  [simp normal form](lean-manual://section/simp-normal-forms).\n  -/\n  | zero : Nat\n  /--\n  The successor of a natural number `n`.\n\n  Using `Nat.succ n` should usually be avoided in favor of `n + 1`, which is the [simp normal\n  form](lean-manual://section/simp-normal-forms).\n  -/\n  | succ (n : Nat) : Nat", "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1357-L1371", "hint": "Zero is a natural number. Applying succ to any natural number gives the next one."}, "List": {"code": "inductive List (α : Type u) where\n  /-- The empty list, usually written `[]`. -/\n  | nil : List α\n  /--\n  The list whose first element is `head`, where `tail` is the rest of the list.\n  Usually written `head :: tail`.\n  -/\n  | cons (head : α) (tail : List α) : List α", "source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L3116-L3123", "hint": "A list is either empty or made by putting one element in front of another list."}}, "aliases": {}};
+const repositories={"lean4": "Lean"};
+function liveExample(key){return folios[key].example}
+document.querySelectorAll('[data-lean-parallel]').forEach(panel=>{
+ function select(term){
+  const key=Number(term.dataset.pair)
+  for(const other of panel.querySelectorAll('.term'))other.setAttribute('aria-pressed',Number(other.dataset.pair)===key)
+  panel.querySelectorAll('.gloss span').forEach((node,i)=>node.hidden=i!==key)
+ }
+ panel.querySelectorAll('.term').forEach(term=>{
+  term.addEventListener('click',()=>select(term))
+  term.addEventListener('focus',()=>select(term))
+ })
+})
+
+// The symbols come from a pinned declaration index. Unknown tokens stay in plain type.
+function declarationReader({drawer,reader,frame,view,link,folder,buttons,typeset,phrase,section,disclosure}){
+ const {symbols,aliases}=declarations
+ const get=id=>document.getElementById(id)
+ const heading=get('lean-heading'),hint=get('lean-hint'),scope=get('lean-info')
+ const back=get('lean-back'),tip=get('declaration-tip'),guide=get('lean-guide')
+ const syntax={
+  Prop:['Prop','The universe of propositions. A term of a proposition is a proof of it.','The-Type-System/Universes/'],
+  Type:['Type u','The universe of types at level u. Type on its own means Type 0.','The-Type-System/Universes/'],
+  '∀':['∀ x, P x','For every x in the specified type, the proposition P x holds.','Basic-Propositions/Quantifiers/']
+ }
+ let stack=[],base,current=null,hot=null,delay
+ function info(source){
+  const [file,range]=source.split('#'),repo=file.split('/')[4]
+  const owner=repositories[repo]||repo
+  const numbers=[...new Set(range.replaceAll('L','').split('-'))].join('–')
+  return {file,owner,repo,lines:file.split('/').at(-1)+' · '+numbers}
+ }
+ function sourceLink(url,related){
+  const {file,owner,repo,lines}=info(url)
+  link.href=url
+  link.textContent=owner+' source ↗'
+  folder.href=file.slice(0,file.lastIndexOf('/')).replace('/blob/','/tree/')
+  const extra=get('lean-related')
+  extra.hidden=!related||owner===related[0]
+  if(!extra.hidden){
+   extra.textContent=related[0]+' source ↗'
+   extra.href=related[1]
+  }
+  get('lean-file').textContent=lines
+  const ref=file.split('/blob/')[1].split('/')[0]
+  get('lean-revision').textContent=repo+' · '+(ref.length===40?ref.slice(0,7):ref)
+ }
+ function hide(){
+  clearTimeout(delay)
+  hot?.removeAttribute('aria-describedby')
+  hot=null
+  tip.hidden=true
+ }
+ function preview(a,name,data){
+  hide()
+  hot=a
+  const loc=data.syntax?null:info(data.source)
+  tip.querySelector('strong').textContent=name
+  const lines=data.code.split('\n'),snippet=lines.slice(0,4).join('\n')
+  tip.querySelector('code').textContent=snippet.slice(0,230)+(lines.length>4||snippet.length>230?' …':'')
+  tip.querySelector('p').textContent=data.hint||''
+  tip.querySelector('small').textContent=loc?loc.owner+' · '+loc.lines:'Lean Language Reference ↗'
+  if(loc)tip.querySelector('small').textContent+='   ·   '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+' + click for source'
+  tip.hidden=false
+  a.setAttribute('aria-describedby',tip.id)
+  const anchor=a.getBoundingClientRect(),edge=drawer.getBoundingClientRect()
+  const w=Math.min(380,window.innerWidth-24)
+  tip.style.width=w+'px'
+  const left=Math.min(window.innerWidth-w-12,Math.max(12,edge.left+12,anchor.left-18))
+  const h=tip.offsetHeight
+  const area=frame.getBoundingClientRect()
+  const above=Math.min(area.top,anchor.top),below=Math.max(area.bottom,anchor.bottom)
+  const y=above>=h+16?above-h-7:below+h+16<=innerHeight?below+7:
+    anchor.top>=h+16?anchor.top-h-7:anchor.bottom+7
+  tip.style.left=left+'px'
+  tip.style.top=Math.max(8,Math.min(y,window.innerHeight-h-8))+'px'
+ }
+ function delayedHide(){clearTimeout(delay);delay=setTimeout(hide,140)}
+ tip.addEventListener('pointerenter',()=>clearTimeout(delay))
+ tip.addEventListener('pointerleave',hide)
+ reader.addEventListener('scroll',hide,{passive:true})
+ frame.addEventListener('scroll',hide,{passive:true})
+ window.addEventListener('resize',hide)
+ function resolve(token){
+  if(Object.hasOwn(syntax,token)){
+   const [code,hint,page]=syntax[token]
+   return [token,{code,hint,source:'https://lean-lang.org/doc/reference/latest/'+page,syntax:true}]
+  }
+  const key=Object.hasOwn(aliases,token)?aliases[token]:token
+  return Object.hasOwn(symbols,key)?[key,symbols[key]]:null
+ }
+ function render(text,box){
+  const lex=/\/--?[\s\S]*?-\/|--[^\n]*|"(?:\\.|[^"\\])*"|\.?[\p{L}_][\p{L}\p{M}\p{N}_']*(?:\.[\p{L}_][\p{L}\p{M}\p{N}_']*)*|≃\*?|∃|∀/gu
+  let cursor=0
+  for(const m of text.matchAll(lex)){
+   const token=m[0],found=resolve(token)
+   if(!found)continue
+   const [name,data]=found
+   if(name===current)continue
+   typeset(text.slice(cursor,m.index),box)
+   const a=document.createElement('a')
+   a.className='lean-name'
+   a.href=data.source
+   a.target='_blank'
+   a.rel='noopener'
+   a.textContent=token
+   a.dataset.symbol=name
+   a.addEventListener('pointerenter',e=>{
+    if(e.pointerType!=='touch'){hide();delay=setTimeout(()=>preview(a,name,data),240)}
+   })
+   a.addEventListener('pointerleave',delayedHide)
+   a.addEventListener('focus',()=>{if(a.matches(':focus-visible'))preview(a,name,data)})
+   a.addEventListener('blur',hide)
+   a.addEventListener('click',e=>{
+    e.stopPropagation()
+    hide()
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||data.syntax)return
+    e.preventDefault()
+    const pair=a.closest('[data-word]')
+    if(!current&&pair)phrase(base.item,Number(pair.dataset.word))
+    stack.push({current,frame:frame.scrollTop,reader:reader.scrollTop,expanded:!get("lean-details").hidden,position:[...view.querySelectorAll('a')].indexOf(a)})
+    show(name)
+    back.focus({preventScroll:true})
+   })
+   box.append(a)
+   cursor=m.index+token.length
+  }
+  typeset(text.slice(cursor),box)
+ }
+ function open(item,at){
+  hide()
+  base={item,at}
+  stack=[]
+  current=null
+  scope.hidden=buttons.hidden=hint.hidden=false
+  back.hidden=true
+  heading.textContent=item.title
+ }
+ function show(name){
+  hide()
+  current=name
+  const entry=symbols[name]
+  sourceLink(entry.source)
+  heading.textContent=name
+  hint.textContent=entry.hint||''
+  hint.hidden=!entry.hint
+  buttons.hidden=scope.hidden=true
+  disclosure(false)
+  back.hidden=false
+  back.textContent='← Back to '+(stack.at(-1).current||(base.item.backTitle||base.item.title))
+  view.replaceChildren()
+  render(entry.code,view)
+  guide.hidden=!view.querySelector('a')
+  reader.scrollTop=frame.scrollTop=0
+ }
+ function restore(){
+  hide()
+  const last=stack.pop()
+  if(!last)return
+  if(last.current)show(last.current)
+  else section(base.item,base.at)
+  disclosure(last.expanded)
+  const target=view.querySelectorAll('a')[last.position]||frame
+  target.focus({preventScroll:true})
+  reader.scrollTop=last.reader
+  frame.scrollTop=last.frame
+  hide()
+ }
+ back.onclick=restore
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||get('live-lean').hasAttribute('open')||drawer.hidden||document.querySelector('dialog[open]'))return
+  if(!tip.hidden){hide();e.preventDefault();e.stopImmediatePropagation()}
+  else if(stack.length){restore();e.preventDefault();e.stopImmediatePropagation()}
+ },true)
+ return {render,open,hide,sourceLink}
+}
+
+// A citation opens beside its passage. The text stays available as the reader follows the code.
+;(()=>{
+if(!document.getElementById("lean-margin"))return
+const $=id=>document.getElementById(id)
+const drawer=$('lean-margin'),reader=drawer.querySelector('.margin-body')
+const buttons=$('lean-sections'),frame=$('lean-text'),view=frame.querySelector('code')
+const link=$('lean-original'),folder=$('lean-folder'),closer=$('close-lean')
+const live=$('live-lean'), launch=$('launch-lean')
+const more=$('lean-more'),details=$('lean-details')
+function disclosure(show){
+  more.setAttribute('aria-expanded',String(show))
+  details.hidden=!show
+  more.textContent=show?'Hide details':$('lean-info').hidden||!$('lean-info').childElementCount?'Source details':'Full statement and sources'
+}
+more.onclick=()=>disclosure(details.hidden)
+launch.onclick=()=>{
+ if(!active)return
+ browser.hide()
+ const code=liveExample(active.dataset.lean,$('lean-back').hidden?null:$('lean-heading').textContent,link.href)
+ if(code)live.open({code,note:folios[active.dataset.lean].exampleNote||'Editable exercise in Live Lean.'})
+}
+live.addEventListener('lean-open',()=>{reader.inert=true})
+live.addEventListener('lean-close',()=>{reader.inert=false;launch.focus({preventScroll:true})})
+let active=null,word=-1,origin=null,openingScroll=null
+const openers=[...document.querySelectorAll('[data-open-lean]')]
+function updateOpeners(){
+ for(const button of openers){
+  const opened=button.bound===active
+  button.setAttribute('aria-expanded',String(opened))
+  button.querySelector('span').textContent=opened?'Close Lean':'View in Lean'
+ }
+}
+function typeset(code,box){
+ for(const token of code.split(/(\b(?:def|theorem|class|abbrev|exact|by|have|let|intro|induction|using|with|apply|obtain|refine|by_cases|rw|rcases|inferInstance|match|open|in|rfl|simpa|show|fun|from)\b|[∀∃≃↔→∧∨⊤⊥])/gu).entries()){
+  const [n,part]=token
+  if(!part)continue
+  if(n%2){
+    const el=document.createElement('b')
+    el.textContent=part
+    box.append(el)
+  }else{
+   const pieces=part.split(/(?<=[._])(?=[a-zA-Z])/u)
+   for(const [i,p] of pieces.entries()){
+    if(i)box.append(document.createElement('wbr'))
+    box.append(document.createTextNode(p))
+   }
+  }
+ }
+}
+const browser=declarationReader({drawer,reader,frame,view,link,folder,buttons,typeset,phrase,section,disclosure})
+function phrase(item,index){
+ word=index
+ $('lean-hint').textContent=item.gloss[index][1]
+ const spans=[...active.querySelectorAll('[data-word]')]
+ for(const e of spans)e.classList.toggle('linked',Number(e.dataset.word)===index||(item.relatedWords?.[index]||[]).includes(Number(e.dataset.word)))
+ for(const b of view.querySelectorAll('[data-word]'))b.classList.toggle('matched',Number(b.dataset.word)===index)
+}
+function paint(code,item,at){
+ view.replaceChildren()
+ const matches=[]
+ for(const [i,[t,,page=0]] of (item.gloss||[]).entries()){
+  if(page!==at)continue
+  const start=code.indexOf(t)
+  if(start!==-1)matches.push({i,t,start})
+ }
+ if(at===0&&item.focus){
+  const start=code.indexOf(item.focus)
+  if(start>=0)matches.push({i:-1,t:item.focus,start})
+ }
+ let pos=0
+ for(const {i,t,start} of matches.sort((a,b)=>a.start-b.start)){
+  if(start<pos)continue
+  browser.render(code.slice(pos,start),view)
+  const b=document.createElement(i===-1?'mark':'span')
+  browser.render(t,b)
+  if(i!==-1){
+   b.dataset.word=i
+   b.onclick=()=>phrase(item,i)
+   if(!b.querySelector('a')){
+    b.tabIndex=0
+    b.setAttribute('role','button')
+    b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();phrase(item,i)}}
+   }
+  }
+  view.append(b)
+  pos=start+t.length
+ }
+ browser.render(code.slice(pos),view)
+ $('lean-guide').hidden=!view.querySelector('a')
+ if(word>=0&&matches.some(m=>m.i===word))phrase(item,word)
+}
+function section(item,at){
+ live.dispose?.()
+ browser.open(item,at)
+ disclosure(false)
+ const [label,url]=item.sections[at]
+ browser.sourceLink(url,item.related)
+ launch.hidden=typeof live.open!=='function'||!liveExample(active.dataset.lean,null,url)
+ $('lean-hint').textContent=item.notes?.[label]||item.hint||''
+ active.querySelectorAll('.linked').forEach(e=>e.classList.remove('linked'))
+ paint(extracts[url],item,at)
+ frame.scrollTop=0
+ for(const [n,b] of Array.from(buttons.children).entries())b.setAttribute('aria-pressed',String(n===at))
+}
+function close(returnFocus=true){
+ if(!active)return
+ live.dispose?.()
+ const src=active, top=src.getBoundingClientRect().top,atTop=window.scrollY<3
+ const reset=openingScroll&&Math.abs(window.scrollY-openingScroll.end)<2
+ src.setAttribute('aria-expanded','false')
+ src.querySelectorAll('.linked').forEach(e=>e.classList.remove('linked'))
+ active=null
+ updateOpeners()
+ browser.hide()
+ drawer.hidden=true
+ document.body.classList.remove('with-lean')
+ if(returnFocus)(origin||src).focus({preventScroll:true})
+ origin=null
+ if(reset)window.scrollTo({top:openingScroll.start,behavior:'instant'})
+ else if(atTop)window.scrollTo({top:0,behavior:'instant'})
+ else if(top>=0&&top<innerHeight)window.scrollBy({top:src.getBoundingClientRect().top-top,behavior:'instant'})
+}
+function display(trigger,index=-1,from=trigger){
+ if(active===trigger&&index<0){close();return}
+ const item=folios[trigger.dataset.lean]
+ if(!item)return
+ word=index
+ const page=item.gloss?.[word]?.[2]??0
+ if(active===trigger){
+  section(item,page)
+  reader.scrollTop=0
+  return
+ }
+ const targetY=trigger.getBoundingClientRect().top,atTop=window.scrollY<3
+ const start=window.scrollY,wasOpen=Boolean(active)
+ active?.setAttribute('aria-expanded','false')
+ active?.querySelectorAll('.linked').forEach(e=>e.classList.remove('linked'))
+ active=trigger
+ origin=from
+ updateOpeners()
+ active.setAttribute('aria-expanded','true')
+ drawer.classList.toggle('parallel',Boolean(item.relatedWords))
+ $('lean-heading').textContent=item.title
+ $('lean-hint').textContent=item.hint
+ const scope=$('lean-info')
+ scope.replaceChildren()
+ if(item.scope){
+   const h=document.createElement('h3'),p=document.createElement('p')
+   h.textContent='Full statement'
+   p.textContent=item.scope
+   scope.append(h,p)
+ }
+ buttons.replaceChildren()
+ if(item.sections.length>1)item.sections.forEach(([label],i)=>{
+   const b=document.createElement('button')
+   b.type='button'
+   b.textContent=label
+   b.onclick=()=>section(item,i)
+   buttons.append(b)
+ })
+ section(item,page)
+ drawer.hidden=false
+ document.body.classList.add('with-lean')
+ reader.scrollTop=0
+ const bounds=drawer.getBoundingClientRect()
+ const limit=bounds.left<4?bounds.top:innerHeight
+ const pos=trigger.getBoundingClientRect()
+ const toggle=openers.find(b=>b.bound===trigger)
+ const bottom=bounds.left<4&&toggle?Math.max(pos.bottom,toggle.getBoundingClientRect().bottom):pos.bottom
+ const desired=Math.max(12,Math.min(targetY,limit-(bottom-pos.top)-12))
+ if(atTop&&pos.bottom<=limit-12&&bounds.left>4)window.scrollTo({top:0,behavior:'instant'})
+ else if(window.scrollY>1||bottom>limit-12||pos.top<0)window.scrollBy({top:pos.top-desired,behavior:'instant'})
+ openingScroll=wasOpen?null:{start,end:window.scrollY}
+ closer.focus({preventScroll:true})
+}
+function keyPhrase(el){
+ return active===el?-1:folios[el.dataset.lean]?.defaultWord??Number(el.querySelector('.ink-link [data-word]')?.dataset.word??-1)
+}
+for(const b of openers){
+ b.bound=(b.closest('[data-lean-scope]')||document).querySelector('[data-lean="'+b.dataset.openLean+'"]')
+ if(b.bound)b.onclick=()=>display(b.bound,keyPhrase(b.bound),b)
+}
+for(const el of document.querySelectorAll('[data-lean]')){
+ el.addEventListener('click',e=>{
+  if(e.target.closest('a')||window.getSelection()?.type==='Range')return
+  display(el,Number(e.target.closest('[data-word]')?.dataset.word??-1))
+ })
+ el.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();display(el,keyPhrase(el))}
+ })
+}
+window.addEventListener('hashchange',()=>{
+ if(active&&(!active.getClientRects().length))close(false)
+})
+closer.onclick=()=>close()
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&active&&!document.querySelector('dialog[open]')){e.preventDefault();if(live.hasAttribute('open'))live.close();else close()}
+})
+document.addEventListener('click',e=>{
+ if(active&&e.target.closest('a[href^="#"]'))close(false)
+})
+})()
+
+})();
+</script>
+<!-- Lean source license
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+-->
+</body></html>
