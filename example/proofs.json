@@ -1,0 +1,20 @@
+{
+  "cyclic": {
+    "source": "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37",
+    "code": "theorem cat_native_realization_cyclic (p : ℕ) [Fact p.Prime] :\n    Finite (Multiplicative (ZMod p)) ∧ IsSimpleGroup (Multiplicative (ZMod p)) :=\n  ⟨inferInstance, isSimpleGroup_of_prime_card (by\n    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod])⟩",
+    "context": {
+      "before": "import Mathlib\n\nnamespace Reading\n\n",
+      "after": "\nend Reading\n",
+      "prompt": "Delete [Fact p.Prime]. Which step still needs p to be prime?"
+    }
+  },
+  "alternating": {
+    "source": "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L39-L41",
+    "code": "theorem cat_native_realization_alternating (n : ℕ) (hn : 5 ≤ n) :\n    Finite (alternatingGroup (Fin n)) ∧ IsSimpleGroup (alternatingGroup (Fin n)) := by\n  exact ⟨inferInstance, alternatingGroup.isSimpleGroup (by simpa using hn)⟩",
+    "context": {
+      "before": "import Mathlib\n\nnamespace Reading\n\n",
+      "after": "\nend Reading\n",
+      "prompt": "Replace 5 ≤ n with 4 ≤ n. The proof now needs a fact that fails for A₄."
+    }
+  }
+}

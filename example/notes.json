@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prime",
+    "author": "Codex",
+    "kind": "agent",
+    "source": "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37",
+    "excerpt_sha256": "c96f280ff2c3787b0340b16abdbc22bb2ba2db83660eb51d2567b807bb8b0092",
+    "quote": "p.Prime",
+    "text": "Try six positions. A jump of two stays among 0, 2 and 4. On seven positions, every nonzero jump visits them all."
+  },
+  {
+    "id": "normal",
+    "author": "Codex",
+    "kind": "agent",
+    "source": "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37",
+    "excerpt_sha256": "c96f280ff2c3787b0340b16abdbc22bb2ba2db83660eb51d2567b807bb8b0092",
+    "quote": "IsSimpleGroup",
+    "text": "A simple group has more than one element and no proper nontrivial normal subgroup."
+  },
+  {
+    "id": "bound",
+    "author": "Codex",
+    "kind": "agent",
+    "source": "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L39-L41",
+    "excerpt_sha256": "e45f90af44bfe9230eb1fe3926313fde1bb7b806451030765ba602d90500827c",
+    "quote": "5 ≤ n",
+    "text": "Four letters fall short. In A₄ the identity and the three double transpositions form a normal subgroup of order four."
+  },
+  {
+    "id": "even",
+    "author": "Codex",
+    "kind": "agent",
+    "source": "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L39-L41",
+    "excerpt_sha256": "e45f90af44bfe9230eb1fe3926313fde1bb7b806451030765ba602d90500827c",
+    "quote": "IsSimpleGroup",
+    "text": "For five or more letters, the only normal subgroups are the identity subgroup and the entire alternating group."
+  }
+]

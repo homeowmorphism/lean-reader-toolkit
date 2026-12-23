@@ -15,7 +15,7 @@ _RANGE = re.compile(
 def line_range(url):
     """Return the inclusive, one-based line numbers of a commit or release link."""
     match = _RANGE.fullmatch(url)
-    if not match or int(match[1]) > int(match[2]):
+    if not match or int(match[1]) > int(match[2]) or "/.." in url:
         raise ValueError(f"Expected a GitHub Lean file at a fixed revision and range: {url}")
     return int(match[1]), int(match[2])
 
@@ -33,6 +33,14 @@ def declaration(text, url, hint=""):
     return dict(code=source_slice(text, url), source=url, hint=hint)
 
 
+def live_script():
+    """The optional web component, either installed or in a source checkout."""
+    script = _ROOT/'live/lean-live.js'
+    if not script.is_file():
+        script = _ROOT.parent/'live/lean-live.js'
+    return script.read_text(encoding='utf-8')
+
+
 def stylesheet():
     return (_ROOT/'reader.css').read_text(encoding="utf-8")
 
@@ -45,8 +53,6 @@ def _validate(items, excerpts, index):
             line_range(url)
             if not label or not excerpts.get(url, '').strip():
                 raise ValueError(f"Missing excerpt for {key} / {label}")
-        if item.get('related'):
-            line_range(item['related'][1])
         for text, _, *section in item.get('gloss', []):
             at = section[0] if section else 0
             if len(section)>1 or not 0 <= at < len(item['sections']) or not text or text not in excerpts[item['sections'][at][1]]:
@@ -59,22 +65,59 @@ def _validate(items, excerpts, index):
         line_range(entry['source'])
         if not entry['code'].strip():
             raise ValueError(f"Empty definition for {name}")
+    for url in index.get('locations', {}).values():
+        if not re.fullmatch(r'https://github\.com/[\w.-]+/[\w.-]+/blob/(?:[a-f0-9]{40}|v\d+\.\d+\.\d+(?:-rc\d+)?)/[\w./-]+\.lean#L[1-9][0-9]*', url) or '/..' in url:
+            raise ValueError(f'Expected a pinned GitHub definition link: {url}')
+    for scope in index.get('overrides', {}).values():
+        for name in scope.values():
+            if name not in index['symbols'] and name not in index.get('locations', {}):
+                raise ValueError(f'No destination for {name}')
+    for path, rows in index.get('bindings', {}).items():
+        line_range(path+'#L1-L1')
+        for since, at, names in rows:
+            if min(since,at)<1 or not names.strip():
+                raise ValueError(f'Invalid binder for {path}')
     for alias, name in index['aliases'].items():
         if name not in index['symbols']:
             raise ValueError(f"Alias {alias} points to missing definition {name}")
 
 
-def bundle(items, excerpts, index=None, *, repositories=None, example_provider=None):
+def bundle(items, excerpts, index=None, *, repositories=None, example_provider=None, source_index=None,
+           checks=None, annotations=None, inline_annotations=False):
     """Build a single script. Only use a trusted JS function for example_provider."""
     index = {'symbols': {}, 'aliases': {}, **(index or {})}
     _validate(items, excerpts, index)
-    data = dict(folios=items, extracts=excerpts, declarations=index,
-                repositories=repositories or {})
+    if (checks is None) != (annotations is None):
+        raise ValueError("A check plan and its saved annotations must be supplied together")
+    contexts, variants, saved, annotations_url, version = {}, {}, {}, None, None
+    if checks is not None:
+        from .checks import VERSION
+        version = VERSION
+        for url in checks.contexts:
+            if url not in excerpts or excerpts[url] != checks.excerpts[url]:
+                raise ValueError(f'Bundle differs from the checked excerpt for {url}')
+        contexts, variants = checks.contexts, checks.variants
+        if inline_annotations:
+            saved = checks.load(annotations)
+        else:
+            annotations_url = checks.validate(annotations)
+    index_url = None
+    if source_index:
+        # Keep source browsing optional, including for an unpacked file:// copy.
+        from hashlib import sha256
+        encoded = json.dumps(index, ensure_ascii=False)
+        content = 'document.currentScript.definitions=' + encoded + ';\n'
+        source_index.write_text(content, encoding='utf-8')
+        index_url = source_index.name + '?v=' + sha256(content.encode()).hexdigest()[:10]
+        index = dict(symbols={}, aliases={})
+    data = dict(folios=items, extracts=excerpts, declarations=index, indexUrl=index_url,
+                repositories=repositories or {}, liveContexts=contexts, variants=variants,
+                annotationsUrl=annotations_url, inlineReadings=saved, leanVersion=version)
     parts = [";(()=>{", "'use strict'"]
     for name, value in data.items():
         encoded = json.dumps(value, ensure_ascii=False).replace('<', r'\u003c')
         parts.append('const '+name+'='+encoded+';')
-    parts.append(example_provider or "function liveExample(key){return folios[key].example}")
+    parts.append(example_provider or "function liveExample(key, symbol){return symbol ? null : folios[key]?.example}")
     for script in ('parallel.js', 'browse.js', 'reader.js'):
         parts.append((_ROOT/script).read_text(encoding='utf-8'))
     return '\n'.join(parts)+'\n})();\n'

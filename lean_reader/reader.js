@@ -4,23 +4,185 @@ if(!document.getElementById("lean-margin"))return
 const $=id=>document.getElementById(id)
 const drawer=$('lean-margin'),reader=drawer.querySelector('.margin-body')
 const buttons=$('lean-sections'),frame=$('lean-text'),view=frame.querySelector('code')
-const link=$('lean-original'),folder=$('lean-folder'),closer=$('close-lean')
+const link=$('lean-original'),closer=$('close-lean')
 const live=$('live-lean'), launch=$('launch-lean')
-const more=$('lean-more'),details=$('lean-details')
-function disclosure(show){
-  more.setAttribute('aria-expanded',String(show))
-  details.hidden=!show
-  more.textContent=show?'Hide details':$('lean-info').hidden||!$('lean-info').childElementCount?'Source details':'Full statement and sources'
+// A side panel on wide displays, a bottom panel on narrow displays.
+const handle=$('lean-handle')
+const compact=matchMedia('(max-width:760px)')
+const preferredSize={}
+function sizePanel(px,manual=true){
+ const vertical=!compact.matches
+ const span=vertical?innerWidth:innerHeight
+ const min=vertical?350:Math.min(300,Math.round(span*.5))
+ const max=vertical?span-380:Math.floor(span*.94)
+ const value=Math.max(min,Math.min(max,px))
+ const orientation=vertical?'vertical':'horizontal'
+ if(manual)preferredSize[orientation]=value/span
+ handle.setAttribute('aria-orientation',orientation)
+ handle.setAttribute('aria-valuemin',min)
+ handle.setAttribute('aria-valuemax',max)
+ handle.setAttribute('aria-valuenow',Math.round(value))
+ handle.setAttribute('aria-valuetext',Math.round(value*100/span)+'%')
+ document.body.style.setProperty(vertical?'--lean-width':'--lean-height-mobile',value+'px')
 }
-more.onclick=()=>disclosure(details.hidden)
-launch.onclick=()=>{
- if(!active)return
+function resizePanel(){
+ const vertical=!compact.matches
+ const preferred=preferredSize[vertical?'vertical':'horizontal']
+ const initial=vertical?Math.min(600,innerWidth*.42):innerHeight*.69
+ sizePanel(preferred?preferred*(vertical?innerWidth:innerHeight):initial,false)
+}
+window.addEventListener('resize',resizePanel)
+resizePanel()
+handle.onpointerdown=e=>{
+ if(e.button!==0)return
+ handle.setPointerCapture(e.pointerId)
+ drawer.classList.add('sizing')
+}
+handle.onpointermove=e=>{
+ if(handle.hasPointerCapture(e.pointerId))sizePanel(compact.matches?innerHeight-e.clientY:innerWidth-e.clientX)
+}
+handle.onlostpointercapture=()=>drawer.classList.remove('sizing')
+handle.onkeydown=e=>{
+ const horizontal=compact.matches
+ const change=horizontal?{ArrowUp:24,ArrowDown:-24}:{ArrowLeft:24,ArrowRight:-24}
+ const current=horizontal?drawer.offsetHeight:drawer.offsetWidth
+ if(e.key==='Home')sizePanel(0)
+ else if(e.key==='End')sizePanel(Infinity)
+ else if(Object.hasOwn(change,e.key))sizePanel(current+change[e.key])
+ else return
+ e.preventDefault()
+}
+
+// Reading never needs a server. The same saved inputs power the optional live copy.
+const receipt=$('lean-availability'),experiment=$('try-assumption'),statusRow=$('check-row')
+const readings=Object.assign(Object.create(null),inlineReadings)
+let passage=null,loadingAnnotations=false,loadingIndex=false
+function showCode(){
  browser.hide()
- const code=liveExample(active.dataset.lean,$('lean-back').hidden?null:$('lean-heading').textContent,link.href)
- if(code)live.open({code,note:folios[active.dataset.lean].exampleNote||'Editable exercise in Live Lean.'})
+ const {url,body,item,at,modified}=passage
+ const variant=variants[url]
+ const code=modified?body.replace(variant.original,()=>variant.replacement):body
+ const row=modified?readings[variant.key]:body===extracts[url]?readings[url]:null
+ const draw=browser.drawPassage(code,row?.tokens)
+ view.replaceChildren()
+ if(modified){
+  const mark=document.createElement('mark'),i=body.indexOf(variant.original)
+  draw(code.slice(0,i),view,0)
+  draw(variant.replacement,mark,i)
+  view.append(mark)
+  draw(code.slice(i+mark.textContent.length),view,i+mark.textContent.length)
+ }else if(item)paint(body,item,at,draw)
+ else draw(body,view,0)
+ frame.classList.toggle('changed',modified)
+ $('lean-guide').hidden=!view.querySelector('a')
 }
-live.addEventListener('lean-open',()=>{reader.inert=true})
-live.addEventListener('lean-close',()=>{reader.inert=false;launch.focus({preventScroll:true})})
+function loadRecord(url,body,item=null,at=0){
+ passage={url,body,item,at,modified:false,hint:$('lean-hint').textContent}
+ updateReading()
+ if(annotationsUrl&&liveContexts[url]&&!readings[url]&&!loadingAnnotations){
+  loadingAnnotations=true
+  const script=document.createElement('script')
+  script.src=annotationsUrl
+  script.onload=()=>{
+   loadingAnnotations=false
+   Object.assign(readings,script.readings)
+   script.remove()
+   if(active)updateReading()
+  }
+  script.onerror=()=>{loadingAnnotations=false;script.remove()}
+  document.head.append(script)
+ }
+}
+function updateReading(){
+ const {url,body,modified}=passage
+ const row=body===extracts[url]?readings[url]:null
+ // No check mark for a matching name, an unverified source or a failed load.
+ const verified=row&&row.errors.length===0
+ showCode()
+ const variant=variants[url]
+ experiment.hidden=!(verified&&variant&&readings[variant.key]&&passage.item)
+ experiment.textContent=modified?(variant.restore||'Restore original'):(variant?.label||'Try a change')
+ const canEdit=verified||(!liveContexts[url]&&exercise())
+ launch.hidden=!canEdit||typeof live.open!=='function'
+ launch.textContent=verified?'Edit in Live Lean':'Live example'
+ launch.title=verified?'Edit these lines and their setup on live.lean-lang.org':'Try a separate exercise with Live Lean'
+ receipt.textContent=verified?'✓ Checked · Lean '+leanVersion:'Source excerpt'
+ statusRow.className=modified?'failed':verified?'verified':'excerpt'
+ receipt.title=verified?'Recorded with Mathlib at the pinned revision. Live Lean uses its own release.':'No independent check available here.'
+ if(modified){
+  $('lean-hint').textContent=variant.hint||''
+  receipt.textContent=variant.message||'Lean rejected this change'
+  receipt.title=readings[variant.key].errors[0]
+ }
+}
+experiment.onclick=()=>{
+ browser.hide()
+ passage.modified=!passage.modified
+ active.querySelectorAll('.linked').forEach(e=>e.classList.remove('linked'))
+ $('lean-hint').textContent=passage.hint
+ updateReading()
+}
+function exercise(){
+ const symbol=$('lean-back').hidden?null:$('lean-heading').textContent
+ return liveExample(active.dataset.lean,symbol,passage.url)
+}
+function editorOptions(){
+ const {url,body,modified}=passage
+ const preview=view.textContent,context=liveContexts[url]
+ if(context&&body===extracts[url]&&readings[url]?.errors.length===0){
+  const note=modified?variants[url].prompt:context.prompt
+  return {preview,code:context.before+preview+context.after,
+          note:note||'Edit this passage. Lean checks your copy using the server’s Mathlib release.'}
+ }
+ const code=exercise()
+ return typeof code==='string'?{code,note:passage.item?.exampleNote||'Editable exercise in Live Lean.'}:code
+}
+function loadSourceIndex(){
+ if(!indexUrl||loadingIndex||Object.keys(declarations.symbols).length)return
+ loadingIndex=true
+ const script=document.createElement('script')
+ script.src=indexUrl
+ script.onload=()=>{
+  loadingIndex=false
+  if(!script.definitions)return
+  Object.assign(declarations.symbols,script.definitions.symbols)
+  Object.assign(declarations.aliases,script.definitions.aliases)
+  Object.assign(browser.sources,script.definitions.locations)
+  Object.assign(browser.scope,script.definitions.bindings)
+  Object.assign(browser.spellings,script.definitions.spellings)
+  Object.assign(browser.signatures,script.definitions.signatures)
+  Object.assign(browser.overrides,script.definitions.overrides)
+  if(active&&passage)showCode()
+  script.remove()
+ }
+ script.onerror=()=>{loadingIndex=false;script.remove()}
+ document.head.append(script)
+}
+function startLive(){
+ if(!active||launch.hidden){loadSourceIndex();return}
+ if(navigator.onLine===false){
+  loadSourceIndex()
+  launch.textContent='Offline · Retry'
+  return
+ }
+ browser.hide()
+ live.open(editorOptions())
+}
+launch.onclick=startLive
+live.addEventListener('lean-open',()=>{reader.inert=true;drawer.classList.add('has-editor');launch.setAttribute('aria-expanded','true')})
+live.addEventListener('lean-close',()=>{
+ reader.inert=false
+ launch.setAttribute('aria-expanded','false')
+ if(!active||changing)return
+ loadSourceIndex()
+ launch.focus({preventScroll:true})
+})
+let changing=false
+function suspendLive(){
+ changing=true
+ live.close?.()
+ changing=false
+}
 let active=null,word=-1,origin=null,openingScroll=null
 const openers=[...document.querySelectorAll('[data-open-lean]')]
 function updateOpeners(){
@@ -30,24 +192,7 @@ function updateOpeners(){
   button.querySelector('span').textContent=opened?'Close Lean':'View in Lean'
  }
 }
-function typeset(code,box){
- for(const token of code.split(/(\b(?:def|theorem|class|abbrev|exact|by|have|let|intro|induction|using|with|apply|obtain|refine|by_cases|rw|rcases|inferInstance|match|open|in|rfl|simpa|show|fun|from)\b|[∀∃≃↔→∧∨⊤⊥])/gu).entries()){
-  const [n,part]=token
-  if(!part)continue
-  if(n%2){
-    const el=document.createElement('b')
-    el.textContent=part
-    box.append(el)
-  }else{
-   const pieces=part.split(/(?<=[._])(?=[a-zA-Z])/u)
-   for(const [i,p] of pieces.entries()){
-    if(i)box.append(document.createElement('wbr'))
-    box.append(document.createTextNode(p))
-   }
-  }
- }
-}
-const browser=declarationReader({drawer,reader,frame,view,link,folder,buttons,typeset,phrase,section,disclosure})
+const browser=declarationReader({drawer,reader,frame,view,link,buttons,phrase,section,loadRecord,updateReading,currentPassage:()=>passage})
 function phrase(item,index){
  word=index
  $('lean-hint').textContent=item.gloss[index][1]
@@ -55,7 +200,7 @@ function phrase(item,index){
  for(const e of spans)e.classList.toggle('linked',Number(e.dataset.word)===index||(item.relatedWords?.[index]||[]).includes(Number(e.dataset.word)))
  for(const b of view.querySelectorAll('[data-word]'))b.classList.toggle('matched',Number(b.dataset.word)===index)
 }
-function paint(code,item,at){
+function paint(code,item,at,draw){
  view.replaceChildren()
  const matches=[]
  for(const [i,[t,,page=0]] of (item.gloss||[]).entries()){
@@ -70,13 +215,13 @@ function paint(code,item,at){
  let pos=0
  for(const {i,t,start} of matches.sort((a,b)=>a.start-b.start)){
   if(start<pos)continue
-  browser.render(code.slice(pos,start),view)
+  draw(code.slice(pos,start),view,pos)
   const b=document.createElement(i===-1?'mark':'span')
-  browser.render(t,b)
+  draw(t,b,start)
   if(i!==-1){
    b.dataset.word=i
    b.onclick=()=>phrase(item,i)
-   if(!b.querySelector('a')){
+   if(!b.querySelector('a,.lean-type,.lean-keyword')){
     b.tabIndex=0
     b.setAttribute('role','button')
     b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();phrase(item,i)}}
@@ -85,26 +230,24 @@ function paint(code,item,at){
   view.append(b)
   pos=start+t.length
  }
- browser.render(code.slice(pos),view)
+ draw(code.slice(pos),view,pos)
  $('lean-guide').hidden=!view.querySelector('a')
  if(word>=0&&matches.some(m=>m.i===word))phrase(item,word)
 }
 function section(item,at){
- live.dispose?.()
+ suspendLive()
  browser.open(item,at)
- disclosure(false)
  const [label,url]=item.sections[at]
- browser.sourceLink(url,item.related)
- launch.hidden=typeof live.open!=='function'||!liveExample(active.dataset.lean,null,url)
+ browser.sourceLink(url)
  $('lean-hint').textContent=item.notes?.[label]||item.hint||''
  active.querySelectorAll('.linked').forEach(e=>e.classList.remove('linked'))
- paint(extracts[url],item,at)
+ loadRecord(url,extracts[url],item,at)
  frame.scrollTop=0
  for(const [n,b] of Array.from(buttons.children).entries())b.setAttribute('aria-pressed',String(n===at))
 }
 function close(returnFocus=true){
  if(!active)return
- live.dispose?.()
+ suspendLive()
  const src=active, top=src.getBoundingClientRect().top,atTop=window.scrollY<3
  const reset=openingScroll&&Math.abs(window.scrollY-openingScroll.end)<2
  src.setAttribute('aria-expanded','false')
@@ -112,6 +255,7 @@ function close(returnFocus=true){
  active=null
  updateOpeners()
  browser.hide()
+ drawer.inert=true
  drawer.hidden=true
  document.body.classList.remove('with-lean')
  if(returnFocus)(origin||src).focus({preventScroll:true})
@@ -128,6 +272,7 @@ function display(trigger,index=-1,from=trigger){
  const page=item.gloss?.[word]?.[2]??0
  if(active===trigger){
   section(item,page)
+  loadSourceIndex()
   reader.scrollTop=0
   return
  }
@@ -142,14 +287,6 @@ function display(trigger,index=-1,from=trigger){
  drawer.classList.toggle('parallel',Boolean(item.relatedWords))
  $('lean-heading').textContent=item.title
  $('lean-hint').textContent=item.hint
- const scope=$('lean-info')
- scope.replaceChildren()
- if(item.scope){
-   const h=document.createElement('h3'),p=document.createElement('p')
-   h.textContent='Full statement'
-   p.textContent=item.scope
-   scope.append(h,p)
- }
  buttons.replaceChildren()
  if(item.sections.length>1)item.sections.forEach(([label],i)=>{
    const b=document.createElement('button')
@@ -160,7 +297,9 @@ function display(trigger,index=-1,from=trigger){
  })
  section(item,page)
  drawer.hidden=false
+ drawer.inert=false
  document.body.classList.add('with-lean')
+ loadSourceIndex()
  reader.scrollTop=0
  const bounds=drawer.getBoundingClientRect()
  const limit=bounds.left<4?bounds.top:innerHeight
@@ -196,7 +335,7 @@ if(requested)window.addEventListener('load',()=>requestAnimationFrame(()=>{
  const target=[...scope.querySelectorAll('[data-lean]')].find(el=>el.dataset.lean===requested)
  if(active||!target||!target.getClientRects().length)return
  target.scrollIntoView({block:'center',behavior:'instant'})
- display(target,keyPhrase(target))
+ display(target,keyPhrase(target),target)
 }),{once:true})
 window.addEventListener('hashchange',()=>{
  if(active&&(!active.getClientRects().length))close(false)

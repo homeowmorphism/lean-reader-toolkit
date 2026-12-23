@@ -20,30 +20,23 @@
 #close-lean:hover{color:var(--russet)}
 .margin-body{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding:12px var(--gutter) 30px}
 #lean-heading{color:var(--blue);font-size:clamp(1.65rem,2.3vw,2rem);overflow-wrap:anywhere}
-#lean-hint,#lean-info p{font-size:1.09rem;line-height:1.35;margin:10px 0 0;overflow-wrap:anywhere}
+#lean-hint{font-size:1.09rem;line-height:1.35;margin:10px 0 0;overflow-wrap:anywhere}
 #lean-sections:not(:empty){display:flex;flex-wrap:wrap;gap:4px 15px;margin:0 0 15px;border-bottom:1px solid #b6c2c3}
 #lean-sections button{color:var(--blue);font:520 .96rem/1.25 var(--sans);padding:5px 0 7px;overflow-wrap:anywhere;border-bottom:2px solid transparent;margin-bottom:-1px}
 #lean-sections button[aria-pressed=true],#lean-sections button:hover{color:#15384d;border-color:currentColor}
 #lean-sections button[aria-pressed=true]{font-weight:650}
-.code-reference,.margin-base{display:flex;align-items:baseline;justify-content:space-between;gap:7px 12px;flex-wrap:wrap;margin:18px 0 8px}
 #lean-margin a{color:#154f72;text-decoration-thickness:1px}
 #lean-margin a:hover{color:var(--russet)}
-#lean-file,#lean-revision{font:460 .87rem/1.3 var(--sans);color:#465658;min-width:0;overflow-wrap:anywhere}
-#lean-file{flex:1 1 120px}
-#lean-original,.margin-base a{font:560 .95rem/1.4 var(--sans);white-space:nowrap}
+#lean-original{font:560 .95rem/1.4 var(--sans);white-space:nowrap}
 #lean-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:13px 9px 14px 12px;border-left:2px solid #527994;background:#355e7c0e;max-height:44vh;overflow:auto;tab-size:2;line-height:1.52;font-size:.84rem;color:#202c35}
 #lean-text code{font:inherit;font-family:'SFMono-Regular',Consolas,monospace}
 #lean-text b{font-weight:620;color:#195c89}
-#lean-revision{display:block;margin-top:6px;font-size:.81rem}
-#lean-info h3{color:var(--blue);font-size:1.29rem;letter-spacing:-.012em;margin:20px 0 4px}
-#lean-info p{margin-top:6px}
-.margin-base{border-top:1px solid #b6c2c3;padding-top:13px}
 @media(max-width:760px){
 .with-lean{padding-right:0;padding-bottom:57vh}
 #lean-margin{inset:auto 0 0;width:100%;height:56vh;height:56dvh;border:0;border-top:1px solid #97a3a0;box-shadow:0 -5px 18px #39270c17}
 .margin-head{padding-block:1px}.margin-body{padding-top:15px}
-#lean-heading{font-size:1.5rem}#lean-hint,#lean-info p{font-size:1.03rem}
-#lean-text{font-size:.8rem;max-height:none}.code-reference{margin-top:11px}
+#lean-heading{font-size:1.5rem}#lean-hint{font-size:1.03rem}
+#lean-text{font-size:.8rem;max-height:none}
 }
 @media print{#lean-margin,.lean-cue{display:none}.with-lean{padding:0}.claim[aria-expanded=true]{background:none;color:inherit}}
 .claim{padding-block:.12em}
@@ -54,8 +47,6 @@
 #lean-text [data-word][role=button]:hover,#lean-text .matched{background:#c5dce9;color:#143c54;text-decoration:none}
 #lean-text code{overflow-wrap:anywhere}
 #lean-margin.parallel #lean-hint{min-height:0}
-#lean-margin .margin-base a{font-size:.9rem}
-#lean-margin .margin-base{row-gap:10px}
 @media(max-width:760px){#lean-margin.parallel #lean-hint{min-height:0}}
 
 /* A marked phrase opens a facing source. Keep the rest of the sentence in type. */
@@ -72,7 +63,6 @@
 .claim[aria-expanded=true] [data-word]{cursor:pointer}
 .claim[aria-expanded=true] [data-word]:not(.linked):hover{text-decoration:underline;text-underline-offset:.16em}
 .ink-link svg{vertical-align:baseline}
-#lean-file{flex:1 1 auto}
 html:has(.with-lean){overflow-anchor:none}
 #lean-margin a:focus-visible{outline-color:#1e5273}
 .claim .linked{color:#13384a;background:#b1d3e1}
@@ -85,7 +75,7 @@ html:has(.with-lean){overflow-anchor:none}
 #lean-text button:focus-visible{outline:2px solid #175175;outline-offset:1px}
 #lean-sections button{min-height:36px}
 #lean-sections button[aria-pressed=true]{font-weight:600}
-.with-lean{--folio:clamp(350px,36vw,446px)}
+.with-lean{--folio:clamp(350px,var(--lean-width,42vw),calc(100vw - 380px))}
 @media print{.view-lean,.lean-icon,.note-lean,.assist{display:none}.ink-link{color:inherit;text-decoration:none}}
 /* Lean names link to their declarations. Keep the preview outside the code scroller. */
 #lean-margin [hidden],#declaration-tip[hidden]{display:none!important}
@@ -97,11 +87,7 @@ html:has(.with-lean){overflow-anchor:none}
 #lean-back{margin:0 0 12px}
 .reader-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 15px;margin:16px 0}
 #lean-margin #launch-lean{margin:0 0 0 auto;font-size:.94rem;font-weight:530;min-height:36px}
-#lean-more{color:#365b6b;font:480 .94rem/1.35 var(--sans);width:100%;display:flex;justify-content:space-between;text-align:left;border-top:1px solid #bac3bf;padding:13px 0}
-#lean-more:after{content:'⌄'}
-#lean-more[aria-expanded=true]:after{content:'⌃'}
-#lean-details #lean-info h3{margin-top:0}
-#lean-details .margin-base{margin-top:10px;padding-top:5px;border:0}
+#lean-margin #lean-availability{font:430 .88rem/1.4 var(--sans);color:#435c67;margin:-4px 0 14px}
 @media(max-width:760px){#lean-margin .margin-body{padding-top:9px}#lean-margin #lean-heading{font-size:1.28rem}#lean-margin #lean-text{font-size:.8rem;padding:11px}#lean-margin #lean-hint{font-size:1.03rem}}
 #lean-guide span+span{display:none}
 @media(hover:none),(pointer:coarse){#lean-guide span:first-child{display:none}#lean-guide span+span{display:inline}}
@@ -112,7 +98,7 @@ html:has(.with-lean){overflow-anchor:none}
 #lean-text .matched .lean-name{font-weight:560}
 #lean-margin:has(#lean-back:not([hidden])) #lean-hint{min-height:0}
 #lean-margin:has(#lean-back:not([hidden])) #lean-heading{font:560 1.18rem/1.34 ui-monospace,monospace}
-#declaration-tip{position:fixed;z-index:50;color:var(--ink);background:#fffdf4;border:1px solid #899eaa;border-top:2px solid #1e526f;box-shadow:0 5px 19px #192c3529;padding:13px 15px;overflow-wrap:anywhere;max-height:65dvh;overflow:auto;overscroll-behavior:contain}
+#declaration-tip{position:fixed;z-index:50;color:var(--ink);background:#fffdf4;border:1px solid #899eaa;border-top:2px solid #1e526f;box-shadow:0 5px 19px #192c3529;padding:13px 15px;overflow-wrap:anywhere;max-height:65dvh;overflow:auto}
 #declaration-tip strong{display:block;color:#154867;font:600 .94rem/1.3 ui-monospace,monospace}
 #declaration-tip code{display:block;font:.82rem/1.4 ui-monospace,monospace;white-space:pre-wrap;margin-top:9px}
 #declaration-tip p{font-size:1.04rem;line-height:1.26;margin-top:9px}
@@ -124,10 +110,31 @@ html:has(.with-lean){overflow-anchor:none}
 #launch-lean:hover,#launch-lean:focus-visible{background:var(--blue);color:#fff}
 #live-lean{position:absolute;inset:0;display:block;visibility:hidden;pointer-events:none;--lean-paper:#fcf9ef;--lean-ink:var(--blue);--lean-height:100%;background:var(--lean-paper)}
 #live-lean[open]{visibility:visible;pointer-events:auto;z-index:2}
-#lean-margin:has(#live-lean[open]) .margin-head{visibility:hidden}
+#lean-margin:has(#live-lean[open]) .margin-body{display:none}
+#live-lean[open]{position:relative;inset:auto;flex:1;min-height:0}
+#live-lean::part(toolbar){font-family:var(--sans);padding-inline:var(--gutter);min-height:39px;background:#f6f3e9}
+#live-lean::part(note){font:1.04rem/1.34 var(--roman);color:var(--ink);padding:11px var(--gutter);border-bottom:1px solid #c9d0cc}
+#live-lean::part(status){font:.9rem/1.3 var(--sans);padding:12px var(--gutter)}
+#live-lean::part(preview){background:#eef1f0;color:#143747;padding:16px var(--gutter)}
+#lean-margin[hidden].has-editor{display:flex;visibility:hidden;pointer-events:none;width:var(--folio,440px)}
+#lean-handle{position:absolute;z-index:5;inset:0 auto 0 -7px;width:14px;touch-action:none;cursor:col-resize;display:grid;place-items:center}
+#lean-handle:after{content:"";width:4px;height:46px;background:#6a8794;border-radius:4px;box-shadow:0 0 0 2px #fcf9ef}
+#lean-handle:is(:hover,:focus-visible):after{background:#153e56}
+#lean-margin:has(#live-lean[expanded]) #lean-handle{display:none}
+#lean-margin.sizing{user-select:none}
+#lean-margin.sizing #live-lean{pointer-events:none}
 #lean-margin:has(#live-lean[expanded]){width:100%;height:100dvh}
 html:has(#live-lean[expanded]){overflow:hidden}
-@media(max-width:760px){#lean-margin:has(#live-lean[open]){height:90dvh}#lean-margin:has(#live-lean[expanded]){height:100dvh}}
+@media(max-width:760px){
+ .with-lean{padding-bottom:var(--lean-height-mobile,64dvh)}
+ #lean-margin{height:var(--lean-height-mobile,64dvh)}
+ #lean-margin .margin-head{padding-top:8px}
+ #lean-handle{inset:-6px 0 auto;width:100%;height:20px;cursor:row-resize}
+ #lean-handle:after{width:48px;height:4px}
+ #lean-margin:has(#live-lean[expanded]){height:100dvh}
+ #live-lean::part(note){font-size:1rem;padding-block:7px}
+}
+@media print{#lean-margin[hidden].has-editor{display:none}}
 
 /* Paired English and Lean phrases. */
 :where([data-lean-parallel] button){cursor:pointer;font:inherit;padding:0;background:transparent;border:0}
@@ -137,3 +144,37 @@ html:has(#live-lean[expanded]){overflow:hidden}
 .reading .term[aria-pressed="true"]{text-decoration-thickness:2px}
 .reading .snippet{display:block;white-space:pre-wrap;color:var(--blue);font-size:.97rem;line-height:1.76;border-left:2px solid var(--blue);padding:12px 15px;background-color:#3656730a}
 .reading .gloss{font-size:1.12rem;margin:13px 0 0;color:var(--muted,#4d5053);line-height:1.42;letter-spacing:0}
+
+/* The line under the source belongs to the excerpt currently on screen. */
+#lean-margin #check-row{padding:6px 12px;color:#526773;background:#e5eae9}
+#lean-margin #check-row.verified{background:#e4eee6;color:#215244}
+#lean-margin #check-row.failed{color:#852e1e;background:#f5e4d7}
+#lean-margin #lean-availability{margin:0;font:540 .86rem/1.4 var(--sans);color:inherit}
+#lean-margin #try-assumption{font:600 .94rem/1.4 var(--sans);text-decoration:underline;text-underline-offset:.23em;color:var(--blue);padding:5px 0}
+#lean-margin #try-assumption{margin-top:6px}
+#lean-margin #try-assumption:hover{color:var(--russet)}
+#lean-margin #launch-lean{background:#184e67;color:#fff;border-color:#184e67}
+#lean-margin #launch-lean:is(:hover,:focus-visible){background:#0d3449}
+#lean-margin #lean-text.changed mark{background:#ffe2b8;color:#802b18}
+#lean-margin #lean-text .lean-external{cursor:pointer;text-decoration:none;color:inherit;font:inherit;overflow-wrap:anywhere}
+#lean-margin #lean-text .lean-external.lean-keyword{color:#195c89;font-weight:620}
+#lean-margin #lean-text .lean-external:is(:hover,:focus-visible,[aria-describedby]){text-decoration:underline;text-underline-offset:.2em;background:#c9dfea;color:#073657}
+#lean-margin #lean-text .lean-type:is(:hover,:focus-visible,[aria-describedby]){background:#c9dfea}
+#lean-margin #lean-guide{font-size:.83rem}
+#lean-margin #lean-text{max-height:48vh}
+#declaration-tip{max-height:min(310px,45vh);overflow:auto}
+@media(max-width:480px){#lean-margin #check-row{padding-inline:8px}#lean-margin #lean-availability{font-size:.81rem}}
+
+/* Keep the editor within reach while a long proof scrolls. */
+.margin-head{container-type:inline-size;container-name:leanhead}
+#lean-margin .margin-head #launch-lean{flex:none;font-size:.89rem;padding:6px 10px;white-space:nowrap}
+#lean-margin:has(#live-lean[open]) #launch-lean{display:none}
+#lean-margin .margin-head #lean-heading{min-width:0}
+@container leanhead (max-width:405px){
+ .margin-head:has(#launch-lean:not([hidden]))>span{display:none}
+ #lean-margin .margin-head #launch-lean{font-size:.85rem;padding-inline:8px}
+ #lean-margin .margin-head #lean-heading{font-size:1.25rem}
+}
+#lean-margin #lean-text :is(.lean-name,.lean-type,.lean-keyword){padding-block:.19em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#lean-margin #lean-text .lean-keyword:is(:hover,:focus-visible,[aria-describedby]){background:#c9dfea}
+#declaration-tip small[hidden],#declaration-tip code[hidden]{display:none}

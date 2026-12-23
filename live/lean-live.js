@@ -38,19 +38,22 @@
           .note{padding:10px 16px 11px;font-size:14px;color:#344950;line-height:1.38;overflow-wrap:anywhere}
           .note:empty{display:none}
           .status{padding:6px 16px;font-size:13px}
+          .preview{margin:0;padding:14px;max-height:45%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace}
+          .surface:has(.preview:not([hidden])) iframe{position:absolute;inset:0;height:100%;visibility:hidden}
           iframe{display:block;flex:1;width:100%;min-height:0;border:0;border-top:1px solid var(--line);background:white}
           @media(max-width:380px){.bar{gap:8px;padding-inline:9px}button,a{font-size:13px}.note{padding:7px 10px}}
           @media print{:host{display:none!important}}
         </style>
         <button type="button" class="start">▷ Try in Live Lean</button>
         <section class="surface" aria-label="Live Lean" hidden>
-          <div class="bar">
+          <div class="bar" part="toolbar">
             <button type="button" class="back">← Back</button>
             <button type="button" class="expand" aria-pressed="false">Expand</button>
-            <a target="_blank" rel="noopener noreferrer" title="Open the original example in Live Lean in a new tab">New tab ↗</a>
+            <a target="_blank" rel="noopener noreferrer" title="Open the original passage in Live Lean in a new tab">New tab ↗</a>
           </div>
-          <div class="note"></div>
-          <div class="status" role="status">Connecting to Lean…</div>
+          <div class="note" part="note"></div>
+          <pre class="preview" part="preview" hidden></pre>
+          <div class="status" part="status" role="status">Connecting to Lean…</div>
         </section>`
       this.partEl = s => root.querySelector(s)
       this.partEl('.start').onclick = () => this.open()
@@ -70,7 +73,6 @@
       const from = attr => this.getAttribute(attr) || undefined
       const code = options.code ?? this.textContent.trim()
       const src = editorURL(code,options.project || from('project'),options.server || from('server'))
-      if (!this.hasAttribute('open')) this.previous = document.activeElement
       this.partEl('.note').textContent = options.note ?? from('note') ?? ''
       this.partEl('.back').textContent = '← ' + (options.back || from('back') || 'Back')
       this.partEl('a').href = src
@@ -85,14 +87,18 @@
         frame.referrerPolicy = 'no-referrer'
         frame.src = src
         const status = this.partEl('.status')
+        const preview = this.partEl('.preview')
+        preview.textContent = options.preview || ''
+        preview.hidden = !options.preview
         status.textContent = 'Connecting to Lean…'
         status.hidden = false
         this.timeout = setTimeout(() => {
-          status.textContent = 'If the editor is unavailable, open the original example above.'
+          status.textContent = 'Still connecting. Read the source here or open Live Lean in a new tab.'
         },12000)
         frame.addEventListener('load',() => {
           if (this.frame !== frame) return
           clearTimeout(this.timeout)
+          preview.hidden = true
           status.hidden = true // Document loaded. This does not establish a proof result.
         })
         this.source = src
@@ -118,8 +124,7 @@
       this.partEl('.surface').inert = true
       this.partEl('.start').hidden = this.hasAttribute('external')
       this.signal('close')
-      const target = this.hasAttribute('external') ? this.previous : this.partEl('.start')
-      if (target?.isConnected) target.focus({preventScroll:true})
+      if (!this.hasAttribute('external')) this.partEl('.start').focus({preventScroll:true})
     }
     destroyFrame() {
       clearTimeout(this.timeout)

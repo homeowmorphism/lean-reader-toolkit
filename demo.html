@@ -24,30 +24,23 @@
 #close-lean:hover{color:var(--russet)}
 .margin-body{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding:12px var(--gutter) 30px}
 #lean-heading{color:var(--blue);font-size:clamp(1.65rem,2.3vw,2rem);overflow-wrap:anywhere}
-#lean-hint,#lean-info p{font-size:1.09rem;line-height:1.35;margin:10px 0 0;overflow-wrap:anywhere}
+#lean-hint{font-size:1.09rem;line-height:1.35;margin:10px 0 0;overflow-wrap:anywhere}
 #lean-sections:not(:empty){display:flex;flex-wrap:wrap;gap:4px 15px;margin:0 0 15px;border-bottom:1px solid #b6c2c3}
 #lean-sections button{color:var(--blue);font:520 .96rem/1.25 var(--sans);padding:5px 0 7px;overflow-wrap:anywhere;border-bottom:2px solid transparent;margin-bottom:-1px}
 #lean-sections button[aria-pressed=true],#lean-sections button:hover{color:#15384d;border-color:currentColor}
 #lean-sections button[aria-pressed=true]{font-weight:650}
-.code-reference,.margin-base{display:flex;align-items:baseline;justify-content:space-between;gap:7px 12px;flex-wrap:wrap;margin:18px 0 8px}
 #lean-margin a{color:#154f72;text-decoration-thickness:1px}
 #lean-margin a:hover{color:var(--russet)}
-#lean-file,#lean-revision{font:460 .87rem/1.3 var(--sans);color:#465658;min-width:0;overflow-wrap:anywhere}
-#lean-file{flex:1 1 120px}
-#lean-original,.margin-base a{font:560 .95rem/1.4 var(--sans);white-space:nowrap}
+#lean-original{font:560 .95rem/1.4 var(--sans);white-space:nowrap}
 #lean-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:13px 9px 14px 12px;border-left:2px solid #527994;background:#355e7c0e;max-height:44vh;overflow:auto;tab-size:2;line-height:1.52;font-size:.84rem;color:#202c35}
 #lean-text code{font:inherit;font-family:'SFMono-Regular',Consolas,monospace}
 #lean-text b{font-weight:620;color:#195c89}
-#lean-revision{display:block;margin-top:6px;font-size:.81rem}
-#lean-info h3{color:var(--blue);font-size:1.29rem;letter-spacing:-.012em;margin:20px 0 4px}
-#lean-info p{margin-top:6px}
-.margin-base{border-top:1px solid #b6c2c3;padding-top:13px}
 @media(max-width:760px){
 .with-lean{padding-right:0;padding-bottom:57vh}
 #lean-margin{inset:auto 0 0;width:100%;height:56vh;height:56dvh;border:0;border-top:1px solid #97a3a0;box-shadow:0 -5px 18px #39270c17}
 .margin-head{padding-block:1px}.margin-body{padding-top:15px}
-#lean-heading{font-size:1.5rem}#lean-hint,#lean-info p{font-size:1.03rem}
-#lean-text{font-size:.8rem;max-height:none}.code-reference{margin-top:11px}
+#lean-heading{font-size:1.5rem}#lean-hint{font-size:1.03rem}
+#lean-text{font-size:.8rem;max-height:none}
 }
 @media print{#lean-margin,.lean-cue{display:none}.with-lean{padding:0}.claim[aria-expanded=true]{background:none;color:inherit}}
 .claim{padding-block:.12em}
@@ -58,8 +51,6 @@
 #lean-text [data-word][role=button]:hover,#lean-text .matched{background:#c5dce9;color:#143c54;text-decoration:none}
 #lean-text code{overflow-wrap:anywhere}
 #lean-margin.parallel #lean-hint{min-height:0}
-#lean-margin .margin-base a{font-size:.9rem}
-#lean-margin .margin-base{row-gap:10px}
 @media(max-width:760px){#lean-margin.parallel #lean-hint{min-height:0}}
 
 /* A marked phrase opens a facing source. Keep the rest of the sentence in type. */
@@ -76,7 +67,6 @@
 .claim[aria-expanded=true] [data-word]{cursor:pointer}
 .claim[aria-expanded=true] [data-word]:not(.linked):hover{text-decoration:underline;text-underline-offset:.16em}
 .ink-link svg{vertical-align:baseline}
-#lean-file{flex:1 1 auto}
 html:has(.with-lean){overflow-anchor:none}
 #lean-margin a:focus-visible{outline-color:#1e5273}
 .claim .linked{color:#13384a;background:#b1d3e1}
@@ -89,7 +79,7 @@ html:has(.with-lean){overflow-anchor:none}
 #lean-text button:focus-visible{outline:2px solid #175175;outline-offset:1px}
 #lean-sections button{min-height:36px}
 #lean-sections button[aria-pressed=true]{font-weight:600}
-.with-lean{--folio:clamp(350px,36vw,446px)}
+.with-lean{--folio:clamp(350px,var(--lean-width,42vw),calc(100vw - 380px))}
 @media print{.view-lean,.lean-icon,.note-lean,.assist{display:none}.ink-link{color:inherit;text-decoration:none}}
 /* Lean names link to their declarations. Keep the preview outside the code scroller. */
 #lean-margin [hidden],#declaration-tip[hidden]{display:none!important}
@@ -101,11 +91,7 @@ html:has(.with-lean){overflow-anchor:none}
 #lean-back{margin:0 0 12px}
 .reader-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 15px;margin:16px 0}
 #lean-margin #launch-lean{margin:0 0 0 auto;font-size:.94rem;font-weight:530;min-height:36px}
-#lean-more{color:#365b6b;font:480 .94rem/1.35 var(--sans);width:100%;display:flex;justify-content:space-between;text-align:left;border-top:1px solid #bac3bf;padding:13px 0}
-#lean-more:after{content:'⌄'}
-#lean-more[aria-expanded=true]:after{content:'⌃'}
-#lean-details #lean-info h3{margin-top:0}
-#lean-details .margin-base{margin-top:10px;padding-top:5px;border:0}
+#lean-margin #lean-availability{font:430 .88rem/1.4 var(--sans);color:#435c67;margin:-4px 0 14px}
 @media(max-width:760px){#lean-margin .margin-body{padding-top:9px}#lean-margin #lean-heading{font-size:1.28rem}#lean-margin #lean-text{font-size:.8rem;padding:11px}#lean-margin #lean-hint{font-size:1.03rem}}
 #lean-guide span+span{display:none}
 @media(hover:none),(pointer:coarse){#lean-guide span:first-child{display:none}#lean-guide span+span{display:inline}}
@@ -116,7 +102,7 @@ html:has(.with-lean){overflow-anchor:none}
 #lean-text .matched .lean-name{font-weight:560}
 #lean-margin:has(#lean-back:not([hidden])) #lean-hint{min-height:0}
 #lean-margin:has(#lean-back:not([hidden])) #lean-heading{font:560 1.18rem/1.34 ui-monospace,monospace}
-#declaration-tip{position:fixed;z-index:50;color:var(--ink);background:#fffdf4;border:1px solid #899eaa;border-top:2px solid #1e526f;box-shadow:0 5px 19px #192c3529;padding:13px 15px;overflow-wrap:anywhere;max-height:65dvh;overflow:auto;overscroll-behavior:contain}
+#declaration-tip{position:fixed;z-index:50;color:var(--ink);background:#fffdf4;border:1px solid #899eaa;border-top:2px solid #1e526f;box-shadow:0 5px 19px #192c3529;padding:13px 15px;overflow-wrap:anywhere;max-height:65dvh;overflow:auto}
 #declaration-tip strong{display:block;color:#154867;font:600 .94rem/1.3 ui-monospace,monospace}
 #declaration-tip code{display:block;font:.82rem/1.4 ui-monospace,monospace;white-space:pre-wrap;margin-top:9px}
 #declaration-tip p{font-size:1.04rem;line-height:1.26;margin-top:9px}
@@ -128,10 +114,31 @@ html:has(.with-lean){overflow-anchor:none}
 #launch-lean:hover,#launch-lean:focus-visible{background:var(--blue);color:#fff}
 #live-lean{position:absolute;inset:0;display:block;visibility:hidden;pointer-events:none;--lean-paper:#fcf9ef;--lean-ink:var(--blue);--lean-height:100%;background:var(--lean-paper)}
 #live-lean[open]{visibility:visible;pointer-events:auto;z-index:2}
-#lean-margin:has(#live-lean[open]) .margin-head{visibility:hidden}
+#lean-margin:has(#live-lean[open]) .margin-body{display:none}
+#live-lean[open]{position:relative;inset:auto;flex:1;min-height:0}
+#live-lean::part(toolbar){font-family:var(--sans);padding-inline:var(--gutter);min-height:39px;background:#f6f3e9}
+#live-lean::part(note){font:1.04rem/1.34 var(--roman);color:var(--ink);padding:11px var(--gutter);border-bottom:1px solid #c9d0cc}
+#live-lean::part(status){font:.9rem/1.3 var(--sans);padding:12px var(--gutter)}
+#live-lean::part(preview){background:#eef1f0;color:#143747;padding:16px var(--gutter)}
+#lean-margin[hidden].has-editor{display:flex;visibility:hidden;pointer-events:none;width:var(--folio,440px)}
+#lean-handle{position:absolute;z-index:5;inset:0 auto 0 -7px;width:14px;touch-action:none;cursor:col-resize;display:grid;place-items:center}
+#lean-handle:after{content:"";width:4px;height:46px;background:#6a8794;border-radius:4px;box-shadow:0 0 0 2px #fcf9ef}
+#lean-handle:is(:hover,:focus-visible):after{background:#153e56}
+#lean-margin:has(#live-lean[expanded]) #lean-handle{display:none}
+#lean-margin.sizing{user-select:none}
+#lean-margin.sizing #live-lean{pointer-events:none}
 #lean-margin:has(#live-lean[expanded]){width:100%;height:100dvh}
 html:has(#live-lean[expanded]){overflow:hidden}
-@media(max-width:760px){#lean-margin:has(#live-lean[open]){height:90dvh}#lean-margin:has(#live-lean[expanded]){height:100dvh}}
+@media(max-width:760px){
+ .with-lean{padding-bottom:var(--lean-height-mobile,64dvh)}
+ #lean-margin{height:var(--lean-height-mobile,64dvh)}
+ #lean-margin .margin-head{padding-top:8px}
+ #lean-handle{inset:-6px 0 auto;width:100%;height:20px;cursor:row-resize}
+ #lean-handle:after{width:48px;height:4px}
+ #lean-margin:has(#live-lean[expanded]){height:100dvh}
+ #live-lean::part(note){font-size:1rem;padding-block:7px}
+}
+@media print{#lean-margin[hidden].has-editor{display:none}}
 
 /* Paired English and Lean phrases. */
 :where([data-lean-parallel] button){cursor:pointer;font:inherit;padding:0;background:transparent;border:0}
@@ -141,6 +148,40 @@ html:has(#live-lean[expanded]){overflow:hidden}
 .reading .term[aria-pressed="true"]{text-decoration-thickness:2px}
 .reading .snippet{display:block;white-space:pre-wrap;color:var(--blue);font-size:.97rem;line-height:1.76;border-left:2px solid var(--blue);padding:12px 15px;background-color:#3656730a}
 .reading .gloss{font-size:1.12rem;margin:13px 0 0;color:var(--muted,#4d5053);line-height:1.42;letter-spacing:0}
+
+/* The line under the source belongs to the excerpt currently on screen. */
+#lean-margin #check-row{padding:6px 12px;color:#526773;background:#e5eae9}
+#lean-margin #check-row.verified{background:#e4eee6;color:#215244}
+#lean-margin #check-row.failed{color:#852e1e;background:#f5e4d7}
+#lean-margin #lean-availability{margin:0;font:540 .86rem/1.4 var(--sans);color:inherit}
+#lean-margin #try-assumption{font:600 .94rem/1.4 var(--sans);text-decoration:underline;text-underline-offset:.23em;color:var(--blue);padding:5px 0}
+#lean-margin #try-assumption{margin-top:6px}
+#lean-margin #try-assumption:hover{color:var(--russet)}
+#lean-margin #launch-lean{background:#184e67;color:#fff;border-color:#184e67}
+#lean-margin #launch-lean:is(:hover,:focus-visible){background:#0d3449}
+#lean-margin #lean-text.changed mark{background:#ffe2b8;color:#802b18}
+#lean-margin #lean-text .lean-external{cursor:pointer;text-decoration:none;color:inherit;font:inherit;overflow-wrap:anywhere}
+#lean-margin #lean-text .lean-external.lean-keyword{color:#195c89;font-weight:620}
+#lean-margin #lean-text .lean-external:is(:hover,:focus-visible,[aria-describedby]){text-decoration:underline;text-underline-offset:.2em;background:#c9dfea;color:#073657}
+#lean-margin #lean-text .lean-type:is(:hover,:focus-visible,[aria-describedby]){background:#c9dfea}
+#lean-margin #lean-guide{font-size:.83rem}
+#lean-margin #lean-text{max-height:48vh}
+#declaration-tip{max-height:min(310px,45vh);overflow:auto}
+@media(max-width:480px){#lean-margin #check-row{padding-inline:8px}#lean-margin #lean-availability{font-size:.81rem}}
+
+/* Keep the editor within reach while a long proof scrolls. */
+.margin-head{container-type:inline-size;container-name:leanhead}
+#lean-margin .margin-head #launch-lean{flex:none;font-size:.89rem;padding:6px 10px;white-space:nowrap}
+#lean-margin:has(#live-lean[open]) #launch-lean{display:none}
+#lean-margin .margin-head #lean-heading{min-width:0}
+@container leanhead (max-width:405px){
+ .margin-head:has(#launch-lean:not([hidden]))>span{display:none}
+ #lean-margin .margin-head #launch-lean{font-size:.85rem;padding-inline:8px}
+ #lean-margin .margin-head #lean-heading{font-size:1.25rem}
+}
+#lean-margin #lean-text :is(.lean-name,.lean-type,.lean-keyword){padding-block:.19em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#lean-margin #lean-text .lean-keyword:is(:hover,:focus-visible,[aria-describedby]){background:#c9dfea}
+#declaration-tip small[hidden],#declaration-tip code[hidden]{display:none}
 
 body{margin:0;background:#faf7ef;color:#29241e;font:1.18rem/1.48 Georgia,serif}
 main{margin:auto;width:min(89%,45rem);padding:clamp(26px,5vh,68px) 0}
@@ -158,7 +199,7 @@ footer small{display:block;font:.81rem/1.55 system-ui}
 </style></head><body><main>
 <header>CFSG-story  /  Lean 4</header>
 <h1>Two families of simple groups</h1>
-<p>Choose an underlined phrase to see its place in Axiom’s proof. Follow <b>IsSimpleGroup</b> to find out what “simple” means.</p>
+<p>Choose an underlined phrase to see its place in Axiom’s proof. Hover over <b>IsSimpleGroup</b> for its definition, or click to explore it.</p>
 <section data-lean-scope>
 <div class="plate" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -95 220 190" fill="none" stroke="#342a1f" stroke-width="1.3" stroke-linejoin="round"><circle r="72" stroke="#8c3020" stroke-width="1.35" opacity="1"/><circle r="69.5" stroke="#8c3020" stroke-width="0.6" opacity="1"/><path d="M0.00 -72.00L56.29 -44.89" stroke="#8c3020" stroke-width="1.6" opacity="1"/><path transform="rotate(25.714285714285715) translate(0 -64.87)" d="M5 0L-5 -3L-3 0L-5 3Z" fill="#8c3020" stroke="none"/><path d="M56.29 -44.89L70.19 16.02" stroke="#8c3020" stroke-width="1.6" opacity="1"/><path transform="rotate(77.14285714285714) translate(0 -64.87)" d="M5 0L-5 -3L-3 0L-5 3Z" fill="#8c3020" stroke="none"/><path d="M70.19 16.02L31.24 64.87" stroke="#8c3020" stroke-width="1.6" opacity="1"/><path transform="rotate(128.57142857142858) translate(0 -64.87)" d="M5 0L-5 -3L-3 0L-5 3Z" fill="#8c3020" stroke="none"/><path d="M31.24 64.87L-31.24 64.87" stroke="#8c3020" stroke-width="1.6" opacity="1"/><path transform="rotate(180.0) translate(0 -64.87)" d="M5 0L-5 -3L-3 0L-5 3Z" fill="#8c3020" stroke="none"/><path d="M-31.24 64.87L-70.19 16.02" stroke="#8c3020" stroke-width="1.6" opacity="1"/><path transform="rotate(231.42857142857142) translate(0 -64.87)" d="M5 0L-5 -3L-3 0L-5 3Z" fill="#8c3020" stroke="none"/><path d="M-70.19 16.02L-56.29 -44.89" stroke="#8c3020" stroke-width="1.6" opacity="1"/><path transform="rotate(282.85714285714283) translate(0 -64.87)" d="M5 0L-5 -3L-3 0L-5 3Z" fill="#8c3020" stroke="none"/><path d="M-56.29 -44.89L-0.00 -72.00" stroke="#8c3020" stroke-width="1.6" opacity="1"/><path transform="rotate(334.2857142857143) translate(0 -64.87)" d="M5 0L-5 -3L-3 0L-5 3Z" fill="#8c3020" stroke="none"/><circle cx="0.00" cy="-72.00" r="6.4" fill="#f8f1df" stroke-width=".8"/><circle cx="0.00" cy="-72.00" r="5.4" fill="#8c3020" stroke="none"/><circle cx="-1.46" cy="-73.89" r="1.30" fill="#fffae0" opacity=".7" stroke="none"/><circle cx="56.29" cy="-44.89" r="6.4" fill="#f8f1df" stroke-width=".8"/><circle cx="56.29" cy="-44.89" r="5.4" fill="#8c3020" stroke="none"/><circle cx="54.83" cy="-46.78" r="1.30" fill="#fffae0" opacity=".7" stroke="none"/><circle cx="70.19" cy="16.02" r="6.4" fill="#f8f1df" stroke-width=".8"/><circle cx="70.19" cy="16.02" r="5.4" fill="#8c3020" stroke="none"/><circle cx="68.74" cy="14.13" r="1.30" fill="#fffae0" opacity=".7" stroke="none"/><circle cx="31.24" cy="64.87" r="6.4" fill="#f8f1df" stroke-width=".8"/><circle cx="31.24" cy="64.87" r="5.4" fill="#8c3020" stroke="none"/><circle cx="29.78" cy="62.98" r="1.30" fill="#fffae0" opacity=".7" stroke="none"/><circle cx="-31.24" cy="64.87" r="6.4" fill="#f8f1df" stroke-width=".8"/><circle cx="-31.24" cy="64.87" r="5.4" fill="#8c3020" stroke="none"/><circle cx="-32.70" cy="62.98" r="1.30" fill="#fffae0" opacity=".7" stroke="none"/><circle cx="-70.19" cy="16.02" r="6.4" fill="#f8f1df" stroke-width=".8"/><circle cx="-70.19" cy="16.02" r="5.4" fill="#8c3020" stroke="none"/><circle cx="-71.65" cy="14.13" r="1.30" fill="#fffae0" opacity=".7" stroke="none"/><circle cx="-56.29" cy="-44.89" r="6.4" fill="#f8f1df" stroke-width=".8"/><circle cx="-56.29" cy="-44.89" r="5.4" fill="#8c3020" stroke="none"/><circle cx="-57.75" cy="-46.78" r="1.30" fill="#fffae0" opacity=".7" stroke="none"/></svg></div>
 <div><h2>A clock with seven ticks</h2><p>Start at 0 and jump two ticks at a time. On a six-hour clock you visit only 0, 2 and 4. On a seven-hour clock you reach every tick. In fact, any nonzero step works on seven.</p>
@@ -168,21 +209,22 @@ footer small{display:block;font:.81rem/1.55 system-ui}
 <div><h2>Five letters, sixty permutations</h2><p>Swap 1 with 5, then 1 with 2. The result is the cycle (1 5 2). Two swaps make it even. It’s one of the 60 elements of the alternating group A₅.</p>
 <p><span class="claim" tabindex="0" role="button" aria-expanded="false" aria-controls="lean-margin" data-lean="alternating" title="View in Lean">The alternating group on <span class="ink-link"><span data-word="0">five or more letters</span>&#8288;<svg class="lean-icon" width="21" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.8 1.8 10 7 15.2M17 4.8l5.2 5.2-5.2 5.2M14.5 2l-5 16"/></svg></span> is <span data-word="1">simple</span>.<span class="assist"> View in Lean</span></span></p><button type="button" class="view-lean" data-open-lean="alternating" aria-expanded="false" aria-controls="lean-margin"><svg class="lean-icon" width="21" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.8 1.8 10 7 15.2M17 4.8l5.2 5.2-5.2 5.2M14.5 2l-5 16"/></svg><span>View in Lean</span></button></div>
 </section>
-<footer><p><a href="https://homeowmorphism.com/CFSG-story/#cyclic">Try the clocks</a> &ensp;·&ensp; <a href="https://homeowmorphism.com/CFSG-story/#alternating">Explore the graph of A₅</a></p>
-<small>Excerpts from <a href="https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4633-L4648">Axiom’s CFSG theorem</a>. Definitions from Mathlib and Lean 4. Select a linked name to follow its definition. The optional live examples run separate calculations at live.lean-lang.org.</small></footer>
+<footer><p><a href="https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4633-L4648">Axiom’s classification theorem</a> &ensp;·&ensp; <a href="https://github.com/homeowmorphism/CFSG-story">CFSG-story</a></p>
+<small>These sample notes were written by an agent. The check mark applies to the Lean proof. Choose “Edit in Live Lean” to send a copy of that proof and its setup to live.lean-lang.org.</small></footer>
 </main><aside id="lean-margin" hidden aria-label="Lean source" tabindex="-1">
-<div class="margin-head"><span>Lean 4</span><h2 id="lean-heading"></h2><button type="button" id="close-lean" aria-label="Close Lean source" title="Close (Esc)">×</button></div>
+<div id="lean-handle" role="separator" tabindex="0" aria-controls="lean-margin" aria-label="Resize Lean panel" title="Drag or use the arrow keys to resize"></div>
+<div class="margin-head"><span>Lean 4</span><h2 id="lean-heading"></h2><button type="button" id="launch-lean" hidden title="Edit these lines and their setup on live.lean-lang.org" aria-expanded="false" aria-controls="live-lean">Edit in Live Lean</button><button type="button" id="close-lean" aria-label="Close Lean source" title="Close (Esc)">×</button></div>
 <lean-live id="live-lean" external back="Source" label="Live Lean editor and proof messages"></lean-live>
 <div class="margin-body">
 <button id="lean-back" type="button" hidden></button>
 <div id="lean-sections" role="group" aria-label="Related declarations"></div>
 <p id="lean-hint" aria-live="polite"></p>
+<button id="try-assumption" type="button" aria-controls="lean-text check-row" hidden>Try a change</button>
 <pre id="lean-text" tabindex="0" aria-label="Lean source excerpt" aria-describedby="lean-guide"><code></code></pre>
-<div id="lean-guide"><span>Hover over a name to preview it. Click to follow it.</span><span>Tap an underlined name to see its definition.</span></div>
-<div class="reader-actions"><a id="lean-original" target="_blank" rel="noopener">Open source ↗</a><button type="button" id="launch-lean" hidden title="Try a separate exercise with Live Lean" aria-controls="live-lean"><svg width="12" height="12" viewBox="0 0 13 14" aria-hidden="true"><path d="M2 1.5L11 7 2 12.5Z" fill="currentColor"/></svg>Live example</button></div>
-<button id="lean-more" type="button" aria-controls="lean-details" aria-expanded="false">Source details</button>
-<div id="lean-details" hidden><div id="lean-info"></div><div class="code-reference"><span id="lean-file"></span><span id="lean-revision"></span></div>
-<div class="margin-base"><a id="lean-related" hidden target="_blank" rel="noopener">Related source ↗</a><a id="lean-folder" target="_blank" rel="noopener">Browse folder ↗</a></div></div></div></aside>
+<div id="check-row"><span id="lean-availability" role="status"></span></div>
+<div id="lean-guide"><span>Hover to preview. Underlined names open here. Other names go to their definitions on GitHub.</span><span>Tap an underlined name to read it here. Other names go to their definitions on GitHub.</span></div>
+<div class="reader-actions"><a id="lean-original" target="_blank" rel="noopener">Open source ↗</a></div>
+</div></aside>
 <div id="declaration-tip" role="tooltip" hidden><strong></strong><code></code><p></p><small></small></div>
 <script>// A single-file component. All Lean evaluation is performed by the selected Lean Web server.
 ;(function () {
@@ -224,19 +266,22 @@ footer small{display:block;font:.81rem/1.55 system-ui}
           .note{padding:10px 16px 11px;font-size:14px;color:#344950;line-height:1.38;overflow-wrap:anywhere}
           .note:empty{display:none}
           .status{padding:6px 16px;font-size:13px}
+          .preview{margin:0;padding:14px;max-height:45%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace}
+          .surface:has(.preview:not([hidden])) iframe{position:absolute;inset:0;height:100%;visibility:hidden}
           iframe{display:block;flex:1;width:100%;min-height:0;border:0;border-top:1px solid var(--line);background:white}
           @media(max-width:380px){.bar{gap:8px;padding-inline:9px}button,a{font-size:13px}.note{padding:7px 10px}}
           @media print{:host{display:none!important}}
         </style>
         <button type="button" class="start">▷ Try in Live Lean</button>
         <section class="surface" aria-label="Live Lean" hidden>
-          <div class="bar">
+          <div class="bar" part="toolbar">
             <button type="button" class="back">← Back</button>
             <button type="button" class="expand" aria-pressed="false">Expand</button>
-            <a target="_blank" rel="noopener noreferrer" title="Open the original example in Live Lean in a new tab">New tab ↗</a>
+            <a target="_blank" rel="noopener noreferrer" title="Open the original passage in Live Lean in a new tab">New tab ↗</a>
           </div>
-          <div class="note"></div>
-          <div class="status" role="status">Connecting to Lean…</div>
+          <div class="note" part="note"></div>
+          <pre class="preview" part="preview" hidden></pre>
+          <div class="status" part="status" role="status">Connecting to Lean…</div>
         </section>`
       this.partEl = s => root.querySelector(s)
       this.partEl('.start').onclick = () => this.open()
@@ -256,7 +301,6 @@ footer small{display:block;font:.81rem/1.55 system-ui}
       const from = attr => this.getAttribute(attr) || undefined
       const code = options.code ?? this.textContent.trim()
       const src = editorURL(code,options.project || from('project'),options.server || from('server'))
-      if (!this.hasAttribute('open')) this.previous = document.activeElement
       this.partEl('.note').textContent = options.note ?? from('note') ?? ''
       this.partEl('.back').textContent = '← ' + (options.back || from('back') || 'Back')
       this.partEl('a').href = src
@@ -271,14 +315,18 @@ footer small{display:block;font:.81rem/1.55 system-ui}
         frame.referrerPolicy = 'no-referrer'
         frame.src = src
         const status = this.partEl('.status')
+        const preview = this.partEl('.preview')
+        preview.textContent = options.preview || ''
+        preview.hidden = !options.preview
         status.textContent = 'Connecting to Lean…'
         status.hidden = false
         this.timeout = setTimeout(() => {
-          status.textContent = 'If the editor is unavailable, open the original example above.'
+          status.textContent = 'Still connecting. Read the source here or open Live Lean in a new tab.'
         },12000)
         frame.addEventListener('load',() => {
           if (this.frame !== frame) return
           clearTimeout(this.timeout)
+          preview.hidden = true
           status.hidden = true // Document loaded. This does not establish a proof result.
         })
         this.source = src
@@ -304,8 +352,7 @@ footer small{display:block;font:.81rem/1.55 system-ui}
       this.partEl('.surface').inert = true
       this.partEl('.start').hidden = this.hasAttribute('external')
       this.signal('close')
-      const target = this.hasAttribute('external') ? this.previous : this.partEl('.start')
-      if (target?.isConnected) target.focus({preventScroll:true})
+      if (!this.hasAttribute('external')) this.partEl('.start').focus({preventScroll:true})
     }
     destroyFrame() {
       clearTimeout(this.timeout)
@@ -320,11 +367,17 @@ footer small{display:block;font:.81rem/1.55 system-ui}
 </script>
 <script>;(()=>{
 'use strict'
-const folios={"cyclic": {"title": "Cyclic groups of prime order", "hint": "ZMod p is the group of residues under addition. Multiplicative writes that same operation as a product.", "sections": [["Cyclic groups", "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4636-L4638"]], "gloss": [["p.Prime", "The number of positions must be prime. Seven qualifies and six does not."], ["IsSimpleGroup", "Every normal subgroup is either the identity subgroup or the whole group."]], "defaultWord": 0, "scope": "For each prime p the group of residues modulo p is finite, nontrivial and simple. The walk illustrates the difference between two particular clocks.", "example": "-- Start at 0. Take steps of two on a clock with n positions.\ndef walk (n : Nat) := (List.range n).map (fun k => (2 * k) % n)\n\n#eval walk 7\n#eval walk 6\n\n-- Every position appears. Change 7 to 6 in this example.\nexample : (walk 7).contains 1 = true := by decide\nexample : (List.range 7).all (walk 7).contains = true := by decide\n\n-- On the six-position clock, 1 is out of reach.\nexample : (walk 6).contains 1 = false := by decide\n", "exampleNote": "In the first example change walk 7 to walk 6. Can a step of two ever land on 1?"}, "alternating": {"title": "Alternating groups", "hint": "Fin n supplies n letters. The alternating group consists of the even permutations of those letters.", "sections": [["Alternating groups", "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4639-L4641"]], "gloss": [["5 ≤ n", "Here n counts letters. A₅ has five letters and 60 group elements."], ["IsSimpleGroup", "A normal subgroup of Aₙ contains just the identity or every even permutation when n is at least five."]], "defaultWord": 0, "scope": "This clause gives finiteness, nontriviality and simplicity for every n at least five. The live calculation follows a single even permutation.", "example": "-- The cycle (1 5 2) is the product (1 2)(1 5), read from right to left.\ndef swap (a b x : Nat) : Nat :=\n  if x = a then b else if x = b then a else x\n\ndef cycle (x : Nat) := swap 1 2 (swap 1 5 x)\n\n#eval [1, 2, 3, 4, 5].map cycle\nexample : [1, 2, 3, 4, 5].map cycle = [5, 1, 3, 4, 2] := by decide\n\n-- Try reversing the order of the two swaps in cycle.\n", "exampleNote": "Reverse the order of the two swaps in cycle. Which way does 1 move now?"}};
-const extracts={"https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4636-L4638": "    (∀ p : ℕ, p.Prime →\n      Finite (Multiplicative (ZMod p)) ∧ Nontrivial (Multiplicative (ZMod p)) ∧\n        IsSimpleGroup (Multiplicative (ZMod p))) ∧", "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4639-L4641": "    (∀ n : ℕ, 5 ≤ n →\n      Finite (alternatingGroup (Fin n)) ∧ Nontrivial (alternatingGroup (Fin n)) ∧\n        IsSimpleGroup (alternatingGroup (Fin n))) ∧"};
-const declarations={"symbols": {"ZMod": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Defs.lean#L138-L140", "code": "def ZMod : ℕ → Type\n  | 0 => ℤ\n  | n + 1 => Fin (n + 1)", "hint": "Residues modulo n. For a positive modulus, the representatives run from 0 to n − 1."}, "IsSimpleGroup": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Subgroup/Simple.lean#L37-L39", "code": "class IsSimpleGroup : Prop extends Nontrivial G where\n  /-- Any normal subgroup is either `⊥` or `⊤` -/\n  eq_bot_or_eq_top_of_normal : ∀ (H : Subgroup G) [H.Normal], H = ⊥ ∨ H = ⊤", "hint": "The group has more than one element. Each normal subgroup is either the identity subgroup or the whole group."}, "Subgroup.Normal": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Defs.lean#L601-L603", "code": "class Normal : Prop where\n  /-- `H` is closed under conjugation -/\n  conj_mem : ∀ n, n ∈ H → ∀ g : G, g * n * g⁻¹ ∈ H", "hint": "Conjugating any member by any group element keeps it in the subgroup."}, "Subgroup": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Defs.lean#L296-L298", "code": "structure Subgroup (G : Type*) [Group G] extends Submonoid G where\n  /-- `G` is closed under inverses -/\n  inv_mem' {x} : x ∈ carrier → x⁻¹ ∈ carrier", "hint": "A subset containing the identity and closed under multiplication and inverses."}, "Nontrivial": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Nontrivial/Defs.lean#L28-L30", "code": "class Nontrivial (α : Type*) : Prop where\n  /-- In a nontrivial type, there exists a pair of distinct terms. -/\n  exists_pair_ne : ∃ x y : α, x ≠ y", "hint": "There exist two distinct elements."}, "alternatingGroup": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Alternating.lean#L72-L73", "code": "def alternatingGroup : Subgroup (Perm α) :=\n  sign.ker", "hint": "The kernel of the sign homomorphism, consisting of even permutations."}, "Fin": {"source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L2456-L2468", "code": "structure Fin (n : Nat) where\n  /-- Creates a `Fin n` from `i : Nat` and a proof that `i \u003c n`. -/\n  mk ::\n  /--\n  The number that is strictly less than `n`.\n\n  `Fin.val` is a coercion, so any `Fin n` can be used in a position where a `Nat` is expected.\n  -/\n  val  : Nat\n  /--\n  The number `val` is strictly less than the bound `n`.\n  -/\n  isLt : LT.lt val n", "hint": "The type of natural numbers strictly smaller than n."}, "Nat": {"source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1357-L1371", "code": "inductive Nat where\n  /--\n  Zero, the smallest natural number.\n\n  Using `Nat.zero` explicitly should usually be avoided in favor of the literal `0`, which is the\n  [simp normal form](lean-manual://section/simp-normal-forms).\n  -/\n  | zero : Nat\n  /--\n  The successor of a natural number `n`.\n\n  Using `Nat.succ n` should usually be avoided in favor of `n + 1`, which is the [simp normal\n  form](lean-manual://section/simp-normal-forms).\n  -/\n  | succ (n : Nat) : Nat", "hint": "Natural numbers, built from zero and the successor operation."}, "Nat.Prime": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Prime/Defs.lean#L41-L42", "code": "def Prime (p : ℕ) :=\n  Irreducible p", "hint": "A natural number at least two whose only positive divisors are one and itself."}, "Multiplicative": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/TypeTags/Basic.lean#L43-L43", "code": "def Multiplicative (α : Type*) := α", "hint": "Keeps the same elements and lets addition be written as multiplication."}, "Finite": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Finite/Defs.lean#L101-L102", "code": "class inductive Finite (α : Sort*) : Prop\n  | intro {n : ℕ} : α ≃ Fin n → Finite _", "hint": "A type is finite if it can be put in bijection with Fin n for some natural number n."}}, "aliases": {"p.Prime": "Nat.Prime", "H.Normal": "Subgroup.Normal", "ℕ": "Nat"}};
+const folios={"cyclic": {"title": "Cyclic groups of prime order", "sections": [["Proof", "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37"], ["Classification", "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4636-L4638"]], "defaultWord": 0, "hint": "Select a highlighted phrase in the article to see its explanation.", "gloss": [["p.Prime", "Try six positions. A jump of two stays among 0, 2 and 4. On seven positions, every nonzero jump visits them all. — Codex (agent)", 0], ["IsSimpleGroup", "A simple group has more than one element and no proper nontrivial normal subgroup. — Codex (agent)", 0]]}, "alternating": {"title": "Alternating groups", "sections": [["Proof", "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L39-L41"], ["Classification", "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4639-L4641"]], "defaultWord": 0, "hint": "Select a highlighted phrase in the article to see its explanation.", "gloss": [["5 ≤ n", "Four letters fall short. In A₄ the identity and the three double transpositions form a normal subgroup of order four. — Codex (agent)", 0], ["IsSimpleGroup", "For five or more letters, the only normal subgroups are the identity subgroup and the entire alternating group. — Codex (agent)", 0]]}};
+const extracts={"https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37": "theorem cat_native_realization_cyclic (p : ℕ) [Fact p.Prime] :\n    Finite (Multiplicative (ZMod p)) ∧ IsSimpleGroup (Multiplicative (ZMod p)) :=\n  ⟨inferInstance, isSimpleGroup_of_prime_card (by\n    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod])⟩", "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L39-L41": "theorem cat_native_realization_alternating (n : ℕ) (hn : 5 ≤ n) :\n    Finite (alternatingGroup (Fin n)) ∧ IsSimpleGroup (alternatingGroup (Fin n)) := by\n  exact ⟨inferInstance, alternatingGroup.isSimpleGroup (by simpa using hn)⟩", "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4636-L4638": "    (∀ p : ℕ, p.Prime →\n      Finite (Multiplicative (ZMod p)) ∧ Nontrivial (Multiplicative (ZMod p)) ∧\n        IsSimpleGroup (Multiplicative (ZMod p))) ∧", "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4639-L4641": "    (∀ n : ℕ, 5 ≤ n →\n      Finite (alternatingGroup (Fin n)) ∧ Nontrivial (alternatingGroup (Fin n)) ∧\n        IsSimpleGroup (alternatingGroup (Fin n))) ∧"};
+const declarations={"symbols": {"ZMod": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Defs.lean#L138-L140", "code": "def ZMod : ℕ → Type\n  | 0 => ℤ\n  | n + 1 => Fin (n + 1)", "hint": "Residues modulo n. For a positive modulus, the representatives run from 0 to n − 1."}, "IsSimpleGroup": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Subgroup/Simple.lean#L37-L39", "code": "class IsSimpleGroup : Prop extends Nontrivial G where\n  /-- Any normal subgroup is either `⊥` or `⊤` -/\n  eq_bot_or_eq_top_of_normal : ∀ (H : Subgroup G) [H.Normal], H = ⊥ ∨ H = ⊤", "hint": "The group has more than one element. Each normal subgroup is either the identity subgroup or the whole group."}, "Subgroup.Normal": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Defs.lean#L601-L603", "code": "class Normal : Prop where\n  /-- `H` is closed under conjugation -/\n  conj_mem : ∀ n, n ∈ H → ∀ g : G, g * n * g⁻¹ ∈ H", "hint": "Conjugating any member by any group element keeps it in the subgroup."}, "Subgroup": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Defs.lean#L296-L298", "code": "structure Subgroup (G : Type*) [Group G] extends Submonoid G where\n  /-- `G` is closed under inverses -/\n  inv_mem' {x} : x ∈ carrier → x⁻¹ ∈ carrier", "hint": "A subset containing the identity and closed under multiplication and inverses."}, "Nontrivial": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Nontrivial/Defs.lean#L28-L30", "code": "class Nontrivial (α : Type*) : Prop where\n  /-- In a nontrivial type, there exists a pair of distinct terms. -/\n  exists_pair_ne : ∃ x y : α, x ≠ y", "hint": "There exist two distinct elements."}, "alternatingGroup": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Alternating.lean#L72-L73", "code": "def alternatingGroup : Subgroup (Perm α) :=\n  sign.ker", "hint": "The kernel of the sign homomorphism, consisting of even permutations."}, "Fin": {"source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L2456-L2468", "code": "structure Fin (n : Nat) where\n  /-- Creates a `Fin n` from `i : Nat` and a proof that `i \u003c n`. -/\n  mk ::\n  /--\n  The number that is strictly less than `n`.\n\n  `Fin.val` is a coercion, so any `Fin n` can be used in a position where a `Nat` is expected.\n  -/\n  val  : Nat\n  /--\n  The number `val` is strictly less than the bound `n`.\n  -/\n  isLt : LT.lt val n", "hint": "The type of natural numbers strictly smaller than n."}, "Nat": {"source": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1357-L1371", "code": "inductive Nat where\n  /--\n  Zero, the smallest natural number.\n\n  Using `Nat.zero` explicitly should usually be avoided in favor of the literal `0`, which is the\n  [simp normal form](lean-manual://section/simp-normal-forms).\n  -/\n  | zero : Nat\n  /--\n  The successor of a natural number `n`.\n\n  Using `Nat.succ n` should usually be avoided in favor of `n + 1`, which is the [simp normal\n  form](lean-manual://section/simp-normal-forms).\n  -/\n  | succ (n : Nat) : Nat", "hint": "Natural numbers, built from zero and the successor operation."}, "Nat.Prime": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Prime/Defs.lean#L41-L42", "code": "def Prime (p : ℕ) :=\n  Irreducible p", "hint": "A natural number at least two whose only positive divisors are one and itself."}, "Multiplicative": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/TypeTags/Basic.lean#L43-L43", "code": "def Multiplicative (α : Type*) := α", "hint": "Keeps the same elements and lets addition be written as multiplication."}, "Finite": {"source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Finite/Defs.lean#L101-L102", "code": "class inductive Finite (α : Sort*) : Prop\n  | intro {n : ℕ} : α ≃ Fin n → Finite _", "hint": "A type is finite if it can be put in bijection with Fin n for some natural number n."}}, "aliases": {"Normal": "Subgroup.Normal", "ℕ": "Nat", "p.Prime": "Nat.Prime", "H.Normal": "Subgroup.Normal", "N.Normal": "Subgroup.Normal"}, "locations": {"And": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L651", "Bot.bot": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Notation.lean#L179", "Eq": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L73", "Equiv.Perm": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Equiv/Defs.lean#L94", "Equiv.Perm.sign": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Sign.lean#L357", "Fact": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Logic/Basic.lean#L169", "Fin.mk": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L2458", "HAdd.hAdd": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1489", "HMul.hMul": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1508", "Int": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/Int/Basic.lean#L46", "Inv.inv": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1679", "Irreducible": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Irreducible/Defs.lean#L45", "IsSimpleGroup.eq_bot_or_eq_top_of_normal": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Subgroup/Simple.lean#L39", "LE.le": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1410", "Lean.Parser.Command.classTk": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Command.lean#L304", "Lean.Parser.Command.definition": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Command.lean#L222", "Lean.Parser.Command.extends": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Command.lean#L308", "Lean.Parser.Command.inductive": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Command.lean#L274", "Lean.Parser.Command.structure": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Command.lean#L311", "Lean.Parser.Command.theorem": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Command.lean#L225", "Lean.Parser.Tactic.exact": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Tactics.lean#L260", "Lean.Parser.Tactic.rwSeq": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Tactics.lean#L632", "Lean.Parser.Tactic.simpa": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Tactics.lean#L826", "Lean.Parser.Tactic.simpaArgsRest": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Tactics.lean#L802", "Lean.Parser.Term.arrow": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Term.lean#L1046", "Lean.Parser.Term.byTactic": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Term.lean#L230", "Lean.Parser.Term.forall": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Term.lean#L384", "Lean.Parser.Term.prop": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Term.lean#L267", "Lean.Parser.Term.type": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Term.lean#L259", "Membership.mem": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1876", "Monoid": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L388", "MonoidHom.ker": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Ker.lean#L238", "Mul": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1654", "Nat.succ": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1371", "Nat.zero": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1364", "Ne": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Core.lean#L867", "NeZero": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Data/NeZero.lean#L29", "Nontrivial.exists_pair_ne": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Nontrivial/Defs.lean#L30", "Or": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L667", "Subgroup.inv_mem'": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Defs.lean#L298", "Submonoid": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Submonoid/Defs.lean#L87", "Top.top": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Notation.lean#L173", "inferInstance": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L176", "isSimpleGroup_of_prime_card": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic.lean#L161", "Nat.card_congr": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Finite.lean#L93", "Multiplicative.toAdd": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/TypeTags/Basic.lean#L88", "Nat.card_zmod": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Finite.lean#L251", "alternatingGroup.isSimpleGroup": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Alternating/Simple.lean#L200", "Group": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Defs.lean#L33", "Subsemigroup.carrier": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subsemigroup/Defs.lean#L82", "Subgroup.Normal.conj_mem": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Defs.lean#L603", "Finite.intro": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Finite/Defs.lean#L102", "LT.lt": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L1415", "Fin.val": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L2464", "Fin.isLt": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean#L2468", "Lean.Parser.Term.sort": "https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Parser/Term.lean#L262"}, "signatures": {"And": "structure And (a b : Prop) : Prop where", "Bot.bot": "bot : α", "Eq": "inductive Eq : α → α → Prop where", "Equiv.Perm": "abbrev Equiv.Perm (α : Sort*) :=", "Equiv.Perm.sign": "def sign [Fintype α] : Perm α →* ℤˣ :=", "Fact": "class Fact (p : Prop) : Prop where", "Fin.mk": "mk ::", "HAdd.hAdd": "hAdd : α → β → γ", "HMul.hMul": "hMul : α → β → γ", "Int": "inductive Int : Type where", "Inv.inv": "inv : α → α", "Irreducible": "structure Irreducible (p : M) : Prop where", "IsSimpleGroup.eq_bot_or_eq_top_of_normal": "eq_bot_or_eq_top_of_normal : ∀ (H : Subgroup G) [H.Normal], H = ⊥ ∨ H = ⊤", "LE.le": "le : α → α → Prop", "Lean.Parser.Command.classTk": "def classTk              := leading_parser", "Lean.Parser.Command.definition": "def definition     := leading_parser", "Lean.Parser.Command.extends": "def «extends»            := leading_parser", "Lean.Parser.Command.inductive": "@[builtin_doc] def «inductive» := leading_parser", "Lean.Parser.Command.structure": "def «structure»          := leading_parser", "Lean.Parser.Command.theorem": "def «theorem»        := leading_parser", "Lean.Parser.Tactic.exact": "syntax (name := exact) \"exact \" term : tactic", "Lean.Parser.Tactic.rwSeq": "macro (name := rwSeq) \"rw \" c:optConfig s:rwRuleSeq l:(location)? : tactic =>", "Lean.Parser.Tactic.simpa": "syntax (name := simpa) \"simpa\" \"?\"? \"!\"? simpaArgsRest : tactic", "Lean.Parser.Tactic.simpaArgsRest": "syntax simpaArgsRest := optConfig (discharger)? &\" only \"? (simpArgs)? (\" using \" term)?", "Lean.Parser.Term.arrow": "@[builtin_term_parser] def arrow    := trailing_parser", "Lean.Parser.Term.byTactic": "@[builtin_term_parser] def byTactic := leading_parser:leadPrec", "Lean.Parser.Term.forall": "def «forall» := leading_parser:leadPrec", "Lean.Parser.Term.prop": "@[builtin_term_parser] def prop := leading_parser", "Lean.Parser.Term.type": "@[builtin_term_parser] def type := leading_parser", "Membership.mem": "mem : γ → α → Prop", "Monoid": "class Monoid (M : Type*) extends One M, Mul M, Semigroup M, MulOneClass M, NPow M where", "MonoidHom.ker": "def ker (f : G →* M) : Subgroup G :=", "Mul": "class Mul (α : Type u) where", "Nat.succ": "| succ (n : Nat) : Nat", "Nat.zero": "| zero : Nat", "Ne": "@[reducible] def Ne {α : Sort u} (a b : α) :=", "NeZero": "class NeZero (n : R) : Prop where", "Nontrivial.exists_pair_ne": "exists_pair_ne : ∃ x y : α, x ≠ y", "Or": "inductive Or (a b : Prop) : Prop where", "Subgroup.inv_mem'": "inv_mem' {x} : x ∈ carrier → x⁻¹ ∈ carrier", "Submonoid": "structure Submonoid (M : Type*) [MulOneClass M] extends Subsemigroup M where", "Top.top": "top : α", "inferInstance": "abbrev inferInstance {α : Sort u} [i : α] : α := i", "isSimpleGroup_of_prime_card": "theorem isSimpleGroup_of_prime_card {p : ℕ} [hp : Fact p.Prime]", "Nat.card_congr": "theorem card_congr (f : α ≃ β) : Nat.card α = Nat.card β :=", "Multiplicative.toAdd": "def toAdd : Multiplicative α ≃ α := ofAdd.symm", "Nat.card_zmod": "theorem card_zmod (n : ℕ) : Nat.card (ZMod n) = n := by", "alternatingGroup.isSimpleGroup": "theorem isSimpleGroup (hα : 5 ≤ Nat.card α) :", "Group": "class Group (G : Type*) extends DivInvMonoid G where", "Subsemigroup.carrier": "carrier : Set M", "Subgroup.Normal.conj_mem": "conj_mem : ∀ n, n ∈ H → ∀ g : G, g * n * g⁻¹ ∈ H", "Finite.intro": "| intro {n : ℕ} : α ≃ Fin n → Finite _", "LT.lt": "lt : α → α → Prop", "Fin.val": "val  : Nat", "Fin.isLt": "isLt : LT.lt val n", "Lean.Parser.Term.sort": "@[builtin_term_parser] def sort := leading_parser"}, "spellings": {"where": "Lean.Parser.Command.structure", "def": "Lean.Parser.Command.definition", "class": "Lean.Parser.Command.classTk", "by": "Lean.Parser.Term.byTactic", "rw": "Lean.Parser.Tactic.rwSeq", "Type": "Lean.Parser.Term.type", "Prop": "Lean.Parser.Term.prop", "∀": "Lean.Parser.Term.forall", "using": "Lean.Parser.Tactic.simpaArgsRest", "Perm": "Equiv.Perm", "sign.ker": "MonoidHom.ker", ".Prime": "Nat.Prime", "∧": "And", "∨": "Or", "≠": "Ne", "=": "Eq", "∈": "Membership.mem", "≤": "LE.le", "⊥": "Bot.bot", "⊤": "Top.top", "ℤ": "Int", "*": "HMul.hMul", "+": "HAdd.hAdd", "⁻¹": "Inv.inv", "→": "Lean.Parser.Term.arrow", "structure": "Lean.Parser.Command.structure", "inductive": "Lean.Parser.Command.inductive", "extends": "Lean.Parser.Command.extends", "simpa": "Lean.Parser.Tactic.simpa", "exact": "Lean.Parser.Tactic.exact", "carrier": "Subsemigroup.carrier", "conj_mem": "Subgroup.Normal.conj_mem", "Sort": "Lean.Parser.Term.sort"}, "bindings": {"https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Subgroup/Simple.lean": [[28, 28, "G"]], "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Defs.lean": [[62, 62, "G"], [407, 407, "H"], [649, 649, "H"], [668, 668, "g"]], "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Alternating.lean": [[67, 67, "α"]], "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean": [[24, 24, "u"]], "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/TypeTags/Basic.lean": [[35, 35, "α"]]}};
+const indexUrl=null;
 const repositories={"lean4": "Lean", "mathlib4": "Mathlib", "CFSG": "Axiom"};
-function liveExample(key){return folios[key].example}
+const liveContexts={"https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37": {"before": "import Mathlib\n\nnamespace Reading\n\n", "after": "\nend Reading\n", "prompt": "Delete [Fact p.Prime]. Which step still needs p to be prime?"}, "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L39-L41": {"before": "import Mathlib\n\nnamespace Reading\n\n", "after": "\nend Reading\n", "prompt": "Replace 5 ≤ n with 4 ≤ n. The proof now needs a fact that fails for A₄."}};
+const variants={"https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37": {"key": "nonzero", "original": "[Fact p.Prime]", "replacement": "[NeZero p]", "expected": "Fact (Nat.Prime p)", "label": "Try p ≠ 0 instead", "restore": "Restore prime p", "hint": "Six is nonzero. Its even residues form a proper nontrivial normal subgroup.", "message": "Lean still needs a proof that p is prime.", "prompt": "Restore [Fact p.Prime] to repair the proof."}};
+const annotationsUrl=null;
+const inlineReadings={"https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37": {"digest": "8b7907ed475697cd3b5a76c5cfbd47657cdc9c70f335b03d4292baaf253bda89", "tokens": [[0, 7, "keyword", "Lean.Parser.Command.theorem", ""], [8, 37, "const", "Reading.cat_native_realization_cyclic", "Reading.cat_native_realization_cyclic (p : ℕ) [Fact (Nat.Prime p)] :\n  Finite (Multiplicative (ZMod p)) ∧ IsSimpleGroup (Multiplicative (ZMod p))"], [39, 40, "var", "39", "ℕ"], [43, 44, "const", "Nat", "Nat : Type"], [47, 51, "const", "Fact", "Fact (p : Prop) : Prop"], [52, 53, "var", "39", "ℕ"], [54, 59, "const", "Nat.Prime", "Nat.Prime (p : ℕ) : Prop"], [67, 73, "const", "Finite", "Finite.{u_3} (α : Sort u_3) : Prop"], [75, 89, "const", "Multiplicative", "Multiplicative.{u_1} (α : Type u_1) : Type u_1"], [91, 95, "const", "ZMod", "ZMod : ℕ → Type"], [96, 97, "var", "39", "ℕ"], [102, 115, "const", "IsSimpleGroup", "IsSimpleGroup.{u_1} (G : Type u_1) [Group G] : Prop"], [117, 131, "const", "Multiplicative", "Multiplicative.{u_1} (α : Type u_1) : Type u_1"], [133, 137, "const", "ZMod", "ZMod : ℕ → Type"], [138, 139, "var", "39", "ℕ"], [148, 161, "const", "inferInstance", "inferInstance.{u} {α : Sort u} [i : α] : α"], [163, 190, "const", "isSimpleGroup_of_prime_card", "isSimpleGroup_of_prime_card.{u_1} {α : Type u_1} [Group α] {p : ℕ} [hp : Fact (Nat.Prime p)] (h : Nat.card α = p) :\n  IsSimpleGroup α"], [192, 194, "keyword", "Lean.Parser.Term.byTactic", ""], [199, 201, "keyword", "Lean.Parser.Tactic.rwSeq", ""], [203, 217, "const", "Nat.card_congr", "Nat.card_congr.{u_1, u_2} {α : Type u_1} {β : Type u_2} (f : α ≃ β) : Nat.card α = Nat.card β"], [218, 238, "const", "Multiplicative.toAdd", "Multiplicative.toAdd.{u} {α : Type u} : Multiplicative α ≃ α"], [240, 253, "const", "Nat.card_zmod", "Nat.card_zmod (n : ℕ) : Nat.card (ZMod n) = n"]], "errors": []}, "nonzero": {"digest": "6e99ba29154ee8d75db42c5f26a4df25b5da10aa7d7f970697a7fee8f0a6d549", "tokens": [[0, 7, "keyword", "Lean.Parser.Command.theorem", ""], [8, 37, "const", "Reading.cat_native_realization_cyclic", "Reading.cat_native_realization_cyclic (p : ℕ) [NeZero p] :\n  Finite (Multiplicative (ZMod p)) ∧ IsSimpleGroup (Multiplicative (ZMod p))"], [39, 40, "var", "39", "ℕ"], [43, 44, "const", "Nat", "Nat : Type"], [47, 53, "const", "NeZero", "NeZero.{u_1} {R : Type u_1} [Zero R] (n : R) : Prop"], [54, 55, "var", "39", "ℕ"], [63, 69, "const", "Finite", "Finite.{u_3} (α : Sort u_3) : Prop"], [71, 85, "const", "Multiplicative", "Multiplicative.{u_1} (α : Type u_1) : Type u_1"], [87, 91, "const", "ZMod", "ZMod : ℕ → Type"], [92, 93, "var", "39", "ℕ"], [98, 111, "const", "IsSimpleGroup", "IsSimpleGroup.{u_1} (G : Type u_1) [Group G] : Prop"], [113, 127, "const", "Multiplicative", "Multiplicative.{u_1} (α : Type u_1) : Type u_1"], [129, 133, "const", "ZMod", "ZMod : ℕ → Type"], [134, 135, "var", "39", "ℕ"], [144, 157, "const", "inferInstance", "inferInstance.{u} {α : Sort u} [i : α] : α"], [159, 186, "const", "isSimpleGroup_of_prime_card", "isSimpleGroup_of_prime_card.{u_1} {α : Type u_1} [Group α] {p : ℕ} [hp : Fact (Nat.Prime p)] (h : Nat.card α = p) :\n  IsSimpleGroup α"], [188, 190, "keyword", "Lean.Parser.Term.byTactic", ""], [195, 197, "keyword", "Lean.Parser.Tactic.rwSeq", ""], [199, 213, "const", "Nat.card_congr", "Nat.card_congr.{u_1, u_2} {α : Type u_1} {β : Type u_2} (f : α ≃ β) : Nat.card α = Nat.card β"], [214, 234, "const", "Multiplicative.toAdd", "Multiplicative.toAdd.{u} {α : Type u} : Multiplicative α ≃ α"], [236, 249, "const", "Nat.card_zmod", "Nat.card_zmod (n : ℕ) : Nat.card (ZMod n) = n"]], "errors": ["failed to synthesize instance of type class\n  Fact (Nat.Prime p)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."]}, "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L39-L41": {"digest": "d0e84f34fd18446e6d104061289e6e7902a75f2b4883a517580d2c0d23cb6140", "tokens": [[0, 7, "keyword", "Lean.Parser.Command.theorem", ""], [8, 42, "const", "Reading.cat_native_realization_alternating", "Reading.cat_native_realization_alternating (n : ℕ) (hn : 5 ≤ n) :\n  Finite ↥(alternatingGroup (Fin n)) ∧ IsSimpleGroup ↥(alternatingGroup (Fin n))"], [44, 45, "var", "44", "ℕ"], [48, 49, "const", "Nat", "Nat : Type"], [52, 54, "var", "52", "5 ≤ n"], [57, 58, "literal number", "", "ℕ"], [61, 62, "var", "44", "ℕ"], [70, 76, "const", "Finite", "Finite.{u_3} (α : Sort u_3) : Prop"], [78, 94, "const", "alternatingGroup", "alternatingGroup.{u_1} (α : Type u_1) [Fintype α] [DecidableEq α] : Subgroup (Equiv.Perm α)"], [96, 99, "const", "Fin", "Fin (n : ℕ) : Type"], [100, 101, "var", "44", "ℕ"], [106, 119, "const", "IsSimpleGroup", "IsSimpleGroup.{u_1} (G : Type u_1) [Group G] : Prop"], [121, 137, "const", "alternatingGroup", "alternatingGroup.{u_1} (α : Type u_1) [Fintype α] [DecidableEq α] : Subgroup (Equiv.Perm α)"], [139, 142, "const", "Fin", "Fin (n : ℕ) : Type"], [143, 144, "var", "44", "ℕ"], [150, 152, "keyword", "Lean.Parser.Term.byTactic", ""], [155, 160, "keyword", "Lean.Parser.Tactic.exact", ""], [162, 175, "const", "inferInstance", "inferInstance.{u} {α : Sort u} [i : α] : α"], [177, 207, "const", "alternatingGroup.isSimpleGroup", "alternatingGroup.isSimpleGroup.{u_1} {α : Type u_1} [DecidableEq α] [Fintype α] (hα : 5 ≤ Nat.card α) :\n  IsSimpleGroup ↥(alternatingGroup α)"], [209, 211, "keyword", "Lean.Parser.Term.byTactic", ""], [212, 217, "keyword", "Lean.Parser.Tactic.simpa", ""], [218, 223, "keyword", "Lean.Parser.Tactic.simpaArgsRest", ""], [224, 226, "var", "52", "5 ≤ n"]], "errors": []}};
+const leanVersion="4.36.0";
+function liveExample(key, symbol){return symbol ? null : folios[key]?.example}
 document.querySelectorAll('[data-lean-parallel]').forEach(panel=>{
  function select(term){
   const key=Number(term.dataset.pair)
@@ -337,127 +390,346 @@ document.querySelectorAll('[data-lean-parallel]').forEach(panel=>{
  })
 })
 
-// The symbols come from a pinned declaration index. Unknown tokens stay in plain type.
-function declarationReader({drawer,reader,frame,view,link,folder,buttons,typeset,phrase,section,disclosure}){
+// SubVerso supplies resolved names and types. Pinned sources supply the declaration text.
+function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section,loadRecord,updateReading,currentPassage}){
  const {symbols,aliases}=declarations
  const get=id=>document.getElementById(id)
- const heading=get('lean-heading'),hint=get('lean-hint'),scope=get('lean-info')
+ const heading=get('lean-heading'),hint=get('lean-hint')
  const back=get('lean-back'),tip=get('declaration-tip'),guide=get('lean-guide')
+ const table=key=>Object.assign(Object.create(null),declarations[key])
+ const sources=table('locations'),signatures=table('signatures'),spellings=table('spellings')
+ const scope=table('bindings'),overrides=table('overrides')
  const syntax={
-  Prop:['Prop','The universe of propositions. A term of a proposition is a proof of it.','The-Type-System/Universes/'],
-  Type:['Type u','The universe of types at level u. Type on its own means Type 0.','The-Type-System/Universes/'],
-  '∀':['∀ x, P x','For every x in the specified type, the proposition P x holds.','Basic-Propositions/Quantifiers/']
+  Prop:'The universe of propositions. A term of a proposition is a proof of it.',
+  Type:'A universe of types. Type on its own means Type 0.',
+  '∀':'For every value of the specified type, the proposition holds.'
  }
- let stack=[],base,current=null,hot=null,delay
+ let stack=[],base,current=null,hot=null
  function info(source){
   const [file,range]=source.split('#'),repo=file.split('/')[4]
   const owner=repositories[repo]||repo
   const numbers=[...new Set(range.replaceAll('L','').split('-'))].join('–')
-  return {file,owner,repo,lines:file.split('/').at(-1)+' · '+numbers}
+  return {owner,lines:file.split('/').at(-1)+' · '+numbers}
  }
- function sourceLink(url,related){
-  const {file,owner,repo,lines}=info(url)
+ function sourceLink(url){
+  const {owner,lines}=info(url)
   link.href=url
   link.textContent=owner+' source ↗'
-  folder.href=file.slice(0,file.lastIndexOf('/')).replace('/blob/','/tree/')
-  const extra=get('lean-related')
-  extra.hidden=!related||owner===related[0]
-  if(!extra.hidden){
-   extra.textContent=related[0]+' source ↗'
-   extra.href=related[1]
-  }
-  get('lean-file').textContent=lines
-  const ref=file.split('/blob/')[1].split('/')[0]
-  get('lean-revision').textContent=repo+' · '+(ref.length===40?ref.slice(0,7):ref)
+  link.title=lines
+ }
+ // A move between names should never blank the popup. Pending opens are
+ // independent of the grace period for moving onto the popup itself.
+ const previews=new WeakMap()
+ let pending=null,openTimer,closeTimer
+ function cancelOpen(){
+  clearTimeout(openTimer)
+  pending=null
  }
  function hide(){
-  clearTimeout(delay)
+  cancelOpen()
+  clearTimeout(closeTimer)
   hot?.removeAttribute('aria-describedby')
   hot=null
   tip.hidden=true
  }
- function preview(a,name,data){
-  hide()
+ function preview(a){
+  cancelOpen()
+  clearTimeout(closeTimer)
+  if(!a.isConnected||drawer.hidden||!previews.has(a))return
+  if(hot===a&&!tip.hidden)return
+  hot?.removeAttribute('aria-describedby')
   hot=a
-  const loc=data.syntax?null:info(data.source)
-  tip.querySelector('strong').textContent=name
-  const lines=data.code.split('\n'),snippet=lines.slice(0,4).join('\n')
-  tip.querySelector('code').textContent=snippet.slice(0,230)+(lines.length>4||snippet.length>230?' …':'')
-  tip.querySelector('p').textContent=data.hint||''
-  tip.querySelector('small').textContent=loc?loc.owner+' · '+loc.lines:'Lean Language Reference ↗'
-  if(loc)tip.querySelector('small').textContent+='   ·   '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+' + click for source'
-  tip.hidden=false
-  a.setAttribute('aria-describedby',tip.id)
+  const {name,data}=previews.get(a)
+  const loc=data.source?info(data.source):null
   const anchor=a.getBoundingClientRect(),edge=drawer.getBoundingClientRect()
-  const w=Math.min(380,window.innerWidth-24)
-  tip.style.width=w+'px'
-  const left=Math.min(window.innerWidth-w-12,Math.max(12,edge.left+12,anchor.left-18))
-  const h=tip.offsetHeight
   const area=frame.getBoundingClientRect()
-  const above=Math.min(area.top,anchor.top),below=Math.max(area.bottom,anchor.bottom)
-  const y=above>=h+16?above-h-7:below+h+16<=innerHeight?below+7:
-    anchor.top>=h+16?anchor.top-h-7:anchor.bottom+7
+  const top=Math.max(0,anchor.top),bottom=Math.min(innerHeight,anchor.bottom)
+  // Keep the whole source available to the pointer. On small screens
+  // prefer the space outside the code block and never cover the active line.
+  const side=edge.left>=300
+  const width=side?Math.min(380,edge.left-20):Math.min(380,innerWidth-24)
+  const left=side?edge.left-width-8:Math.min(innerWidth-width-12,Math.max(12,anchor.left-18))
+  const cap=Math.min(310,innerHeight*.45)
+  let y=(top+bottom)/2,above=false,height=cap
+  if(!side){
+   const over=Math.min(area.top,top),under=Math.max(area.bottom,bottom)
+   if(Math.max(over,innerHeight-under)>=Math.min(cap+16,200)){
+    above=over>=innerHeight-under
+    y=above?over-6:under+6
+   }else{
+    above=top>=innerHeight-bottom
+    y=above?top-6:bottom+6
+   }
+   height=Math.max(40,Math.min(cap,(above?y:innerHeight-y)-8))
+  }
+  tip.querySelector('strong').textContent=name
+  const lines=(data.signature||data.code||'').split('\n'),snippet=lines.slice(0,4).join('\n')
+  const code=tip.querySelector('code')
+  code.hidden=!snippet
+  code.textContent=snippet.slice(0,255)+(lines.length>4||snippet.length>255?' …':'')
+  tip.querySelector('p').textContent=data.hint||''
+  const source=tip.querySelector('small')
+  source.hidden=!loc
+  source.textContent=!loc?'':loc.owner+' · '+loc.lines+' · '+(data.external
+   ?(data.local?'Binder on GitHub ↗':'Definition on GitHub ↗')
+   :(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+' + click for GitHub')
+  tip.style.maxHeight=height+'px'
+  tip.style.width=width+'px'
   tip.style.left=left+'px'
-  tip.style.top=Math.max(8,Math.min(y,window.innerHeight-h-8))+'px'
+  tip.hidden=false
+  tip.scrollTop=0
+  a.setAttribute('aria-describedby',tip.id)
+  const h=tip.offsetHeight
+  tip.style.top=Math.max(8,Math.min(side?y-h/2:above?y-h:y,innerHeight-h-8))+'px'
  }
- function delayedHide(){clearTimeout(delay);delay=setTimeout(hide,140)}
- tip.addEventListener('pointerenter',()=>clearTimeout(delay))
- tip.addEventListener('pointerleave',hide)
+ function enter(e){
+  if(e.pointerType==='touch')return
+  const el=e.currentTarget
+  clearTimeout(closeTimer)
+  cancelOpen()
+  if(el===hot)return
+  pending=el
+  openTimer=setTimeout(()=>preview(el),hot?60:100)
+ }
+ function delayedHide(e){
+  if(e&&e.currentTarget!==tip&&e.currentTarget!==hot&&e.currentTarget!==pending)return
+  cancelOpen()
+  clearTimeout(closeTimer)
+  closeTimer=setTimeout(hide,260)
+ }
+ function bindPreview(el,name,data){
+  previews.set(el,{name,data})
+  el.addEventListener('pointerenter',enter)
+  el.addEventListener('pointerleave',delayedHide)
+  el.addEventListener('focus',()=>{if(el.matches(':focus-visible'))preview(el)})
+  el.addEventListener('blur',()=>{if(el===hot)hide()})
+ }
+ tip.addEventListener('pointerenter',()=>{cancelOpen();clearTimeout(closeTimer)})
+ tip.addEventListener('pointerleave',delayedHide)
+ document.addEventListener('pointerdown',e=>{
+  if(!tip.contains(e.target)&&!hot?.contains(e.target))hide()
+ },{passive:true})
  reader.addEventListener('scroll',hide,{passive:true})
  frame.addEventListener('scroll',hide,{passive:true})
  window.addEventListener('resize',hide)
+ window.addEventListener('blur',hide)
+ // Short editorial notes for the syntax used in the checked passages.
+ const notes={
+  theorem:'The name and statement come first. The expression after := proves the statement.',
+  lemma:'This introduces a named result with its proof, just like theorem.',
+  by:'Start a proof in steps. Lean gives the tactics that follow a goal to prove.',
+  rw:'Use the equalities in brackets to rewrite the goal in order. Lean then tries to finish by reflexivity.',
+  exact:'Give Lean a proof of the current goal.',
+  have:'Introduce a fact or a local definition for the rest of the proof.',
+  simp:'Apply simplification rules to the goal.',
+  simpa:'Simplify the goal and try to finish it. With using, Lean also simplifies the proposed proof’s type.',
+  using:'Supply the expression that should prove the simplified goal.',
+  only:'Limit the simplifier to the listed rules and its built-in reductions.',
+  ext:'Apply an extensionality lemma. For example, two subgroups are equal if they have the same elements.',
+  cases:'Split the proof according to the possible forms of the chosen term.',
+  with:'Introduce the branches of the case split.',
+  'convert!':'Use a proof of a related statement and leave the necessary equalities as new goals.',
+  rwa:'Rewrite, then look for a hypothesis that proves the result.',
+  at:'Specify which hypothesis or goal the tactic should change.',
+  refine:'Give a partial proof. The holes in it become new goals.',
+  simp_rw:'Rewrite repeatedly with the given rules in order, including under binders.',
+  classical:'Allow classical reasoning when Lean needs to decide whether a proposition holds.',
+  def:'Give a name to a mathematical object or construction.',
+  abbrev:'Define a shorthand that Lean can unfold readily.',
+  fun:'Define a function by giving its arguments and the value it returns.',
+  instance:'Provide a value that Lean can find automatically when it needs an instance of this class.',
+  priority:'Set the order in which Lean should try this instance.',
+  class:'Define a type whose instances Lean can search for automatically.',
+  structure:'Define a type of records by listing their fields.',
+  extends:'Inherit the fields of another structure.',
+  where:'Introduce the fields or definitions that follow.',
+  variable:'Declare parameters that later definitions and theorems can use.',
+  protected:'Keep this name qualified when its namespace is opened.',
+  section:'Begin a local scope for variables and other settings.',
+  noncomputable:'Allow a definition to depend on objects that have no executable implementation.',
+  to_additive:'Ask Lean to generate the corresponding additive declaration from a multiplicative one.',
+  let:'Bind a name to a value within this expression.',
+  intro:'Introduce a variable or assumption from the goal.',
+  apply:'Use a theorem whose conclusion matches the goal and prove the remaining premises.',
+  obtain:'Give names to the parts of a fact or witness.',
+  induction:'Prove the result by induction on the specified object.',
+  rcases:'Break a hypothesis into its constituent cases or witnesses.',
+  match:'Choose a result according to the form of a value.',
+  rfl:'Close a goal by reflexivity when the expressions agree by computation.',
+  show:'Restate the target in a definitionally equal form.',
+  inferInstance:'Ask Lean to supply the instance required by the expected type.'
+ }
+ function noteFor(token,keyword=false){
+  if(Object.hasOwn(notes,token))return {keyword:true,hint:notes[token]}
+  if(Object.hasOwn(syntax,token))return {keyword:true,hint:syntax[token]}
+  return {keyword}
+ }
  function resolve(token){
-  if(Object.hasOwn(syntax,token)){
-   const [code,hint,page]=syntax[token]
-   return [token,{code,hint,source:'https://lean-lang.org/doc/reference/latest/'+page,syntax:true}]
-  }
   const key=Object.hasOwn(aliases,token)?aliases[token]:token
   return Object.hasOwn(symbols,key)?[key,symbols[key]]:null
  }
- function render(text,box){
-  const lex=/\/--?[\s\S]*?-\/|--[^\n]*|"(?:\\.|[^"\\])*"|\.?[\p{L}_][\p{L}\p{M}\p{N}_']*(?:\.[\p{L}_][\p{L}\p{M}\p{N}_']*)*|≃\*?|∃|∀/gu
-  let cursor=0
-  for(const m of text.matchAll(lex)){
-   const token=m[0],found=resolve(token)
-   if(!found)continue
-   const [name,data]=found
-   if(name===current)continue
-   typeset(text.slice(cursor,m.index),box)
-   const a=document.createElement('a')
-   a.className='lean-name'
-   a.href=data.source
-   a.target='_blank'
-   a.rel='noopener'
-   a.textContent=token
-   a.dataset.symbol=name
-   a.addEventListener('pointerenter',e=>{
-    if(e.pointerType!=='touch'){hide();delay=setTimeout(()=>preview(a,name,data),240)}
-   })
-   a.addEventListener('pointerleave',delayedHide)
-   a.addEventListener('focus',()=>{if(a.matches(':focus-visible'))preview(a,name,data)})
-   a.addEventListener('blur',hide)
-   a.addEventListener('click',e=>{
+
+ function externalSource(text,source,name,data){
+  const el=document.createElement('a')
+  el.href=source
+  el.target='_blank'
+  el.rel='noopener'
+  el.className='lean-external'
+  el.textContent=text
+  el.dataset.destination=data.local?'binder':'definition'
+  el.setAttribute('aria-label',text+' · '+(data.local?'Binder':'Definition')+' on GitHub')
+  if(data.keyword)el.classList.add('lean-keyword')
+  if(data.signature)el.classList.add('lean-type')
+  bindPreview(el,name,{...data,source,external:true})
+  return el
+ }
+
+ // Tokenize the complete passage *before* splitting it into highlighted phrases.
+ // Every coordinate, including SubVerso's, is a UTF-16 offset in this same string.
+ const lex=/\/--?[\s\S]*?-\/|--[^\n]*|"(?:\\.|[^"\\])*"|\.?[\p{L}_][\p{L}\p{M}\p{N}_']*(?:\.[\p{L}_][\p{L}\p{M}\p{N}_']*)*|→ₙ\*|≃[g*]?|∃!?|⁻¹|[∀∧∨↔≠¬∈≤⊥⊤∣≥→]|(?<![:<>=])=(?![=>])|(?<!<)<(?![=>;])|(?<=\s)[*+^](?=\s)/gu
+ function layout(code,tokens){
+  const parts=[]
+  let pos=0
+  function fill(end){
+   for(const m of code.slice(pos,end).matchAll(lex)){
+    if(/^(?:--|\/-|")/.test(m[0]))continue
+    const i=pos+m.index
+    parts.push([i,i+m[0].length,'manual',m[0],''])
+   }
+  }
+  for(const token of tokens||[]){
+   if(token[0]<pos)continue
+   fill(token[0])
+   parts.push(token)
+   pos=token[1]
+  }
+  fill(code.length)
+  return parts
+ }
+ function drawPassage(code,tokens){
+  const {url}=currentPassage()
+  const [file,range]=url.split('#L')
+  const line=i=>file+'#L'+(parseInt(range,10)+code.slice(0,i).split('\n').length-1)
+  const runs=layout(code,tokens)
+  const bindings=new Map(),locals=new Map(),lines=code.split('\n')
+  const baseLine=parseInt(range,10)
+  for(const [since,at,terms] of scope[file]||[]){
+   if(since<=baseLine)for(const t of terms.split(' '))locals.set(t,at)
+  }
+  // SubVerso records a binder per variable identity. For source-only
+  // passages, track explicit introductions and the pinned section context.
+  const intro=/(?:[({[∀∃]|\b(?:intro|intros|ext|by_contra|by_cases|let|have|suffices|induction)\s+)([\p{L}\p{N}_' ]+?)(?=\s*(?:[:,∈|]|$))|\bfun\s+([^=↦\n]+?)(?=\s*(?:=>|↦))|(?:\bwith\s+|\| (?:_|succ) )([\p{L}\p{N}_' |]+?)(?=\s*(?:=>|$))|(?:obtain\s+|^\s*|\bwith\s+|\|\s*)⟨([\p{L}\p{N}_', -]+)⟩(?=\s*(?::|\||$))/gu
+  const introductions=new Map()
+  for(const [i,str] of lines.entries()){
+   const names=new Set()
+   for(const match of str.matchAll(intro)){
+    const group=match.slice(1).find(Boolean)
+    for(const name of group.match(/_?[\p{L}][\p{L}\p{N}_']*/gu)||[])names.add(name)
+   }
+   if(/\bhave\s*:=/.test(str))names.add('this')
+   const branch=/^\s*\| (?:\.\w+ )?([a-z]\w*)\s*(?:_ |\+\s*\d+\s*)?=>/.exec(str)
+   if(branch)names.add(branch[1])
+   for(const group of str.matchAll(/\{([a-z](?: [a-z])*)\}/g))if(/_mem'/.test(str))for(const t of group[1].split(' '))names.add(t)
+   introductions.set(i+baseLine,names)
+  }
+  let row=baseLine
+  for(const [start,end,kind,full] of runs){
+   const token=code.slice(start,end),n=baseLine+code.slice(0,start).split('\n').length-1
+   while(row<=n){
+    for(const t of introductions.get(row)||[])locals.set(t,row)
+    row++
+   }
+   if(kind==='var'&&full!==''){
+    bindings.set(start,baseLine+code.slice(0,Number(full)).split('\n').length-1)
+   }else if((kind==='manual'||kind==='var')&&locals.has(token)&&!overrides[url]?.[token]&&!overrides[file]?.[token]&&!resolve(token)&&!sources[token]&&!spellings[token]){
+    bindings.set(start,locals.get(token))
+   }
+  }
+  function makeLink(run,text){
+   const [start,end,kind,full,sig]=run
+   const token=code.slice(start,end)
+   if(/^_+$/.test(token))return document.createTextNode(text)
+   const local=kind==='var'||bindings.has(start)
+   const keyword=kind==='keyword'||kind==='sort'
+   const original=kind==='const'?full.replace(/^(MulAction\.)?Reading\./,'$1'):token
+   const short=original.replace(/^\./,'')
+   // Authored disambiguations are scoped to the excerpt or file. A
+   // compiler-resolved constant always takes precedence over those hints.
+   let canonical=original
+   if(!local&&kind!=='const'){
+    const specific=overrides[url]?.[original]??overrides[file]?.[original]
+    const owner=/^(?:class inductive|inductive|structure|class) (\w+)\b/.exec(code)?.[1]
+    if(typeof specific==='string')canonical=specific
+    else if(owner&&sources[owner+'.'+short])canonical=owner+'.'+short
+    else if(keyword&&sources[full])canonical=full
+    else if(!resolve(original)&&spellings[original])canonical=spellings[original]
+   }
+   const found=local?null:resolve(canonical)
+   const name=found?found[0]:keyword||canonical.startsWith('Lean.Parser.')?token:canonical
+   const data=found?{...found[1]}:noteFor(token,keyword)
+   const binder=bindings.get(start)
+   const isHead=kind==='const'&&full.includes('Reading.')||
+    kind==='manual'&&/(?:^|\s)(?:theorem|def|lemma|inductive|abbrev|structure|class)\s+$/.test(code.slice(0,start))
+   const indexed=found&&found[0]!==current&&found[1].source!==url
+   const target=found?data.source:local?(binder!=null?file+'#L'+binder:null):
+    isHead?line(start):sources[canonical]
+   if(sig)data.signature=local?token+' : '+sig:sig.replace(/\bReading\./g,'')
+   if(target&&!found&&!data.signature&&!local)data.code=signatures[canonical]||''
+   if(local&&binder!=null&&!data.signature)data.signature=lines[binder-baseLine]?.trim()||'Declared earlier in this file.'
+   data.local=local
+   if(!target){
+    // The optional index may still be in flight. Keep the text readable
+    // without making a false promise about an unknown destination.
+    if(!data.signature&&!data.hint)return document.createTextNode(text)
+    const label=document.createElement('span')
+    label.className=data.keyword?'lean-keyword':'lean-type'
+    label.textContent=text
+    label.tabIndex=0
+    bindPreview(label,name,data)
+    return label
+   }
+   if(!indexed)return externalSource(text,target,name,data)
+   const el=document.createElement('a')
+   el.textContent=text
+   el.className='lean-name'
+   el.href=target
+   el.target='_blank'
+   el.rel='noopener'
+   el.dataset.symbol=name
+   bindPreview(el,name,data)
+   el.addEventListener('click',e=>{
     e.stopPropagation()
     hide()
-    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||data.syntax)return
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
     e.preventDefault()
-    const pair=a.closest('[data-word]')
+    const pair=el.closest('[data-word]')
     if(!current&&pair)phrase(base.item,Number(pair.dataset.word))
-    stack.push({current,frame:frame.scrollTop,reader:reader.scrollTop,expanded:!get("lean-details").hidden,position:[...view.querySelectorAll('a')].indexOf(a)})
+    stack.push({current,modified:currentPassage().modified,frame:frame.scrollTop,
+     reader:reader.scrollTop,position:[...view.querySelectorAll('a')].indexOf(el)})
     show(name)
     back.focus({preventScroll:true})
    })
-   box.append(a)
-   cursor=m.index+token.length
+   return el
   }
-  typeset(text.slice(cursor),box)
+  return function draw(text,box,offset){
+   let cursor=offset
+   const limit=offset+text.length
+   for(const run of runs){
+    const start=Math.max(offset,run[0]),end=Math.min(limit,run[1])
+    if(start>=end)continue
+    if(start>cursor)box.append(code.slice(cursor,start))
+    box.append(makeLink(run,code.slice(start,end)))
+    cursor=end
+   }
+   if(cursor<limit)box.append(code.slice(cursor,limit))
+  }
  }
  function open(item,at){
   hide()
   base={item,at}
   stack=[]
   current=null
-  scope.hidden=buttons.hidden=hint.hidden=false
+  buttons.hidden=hint.hidden=false
   back.hidden=true
   heading.textContent=item.title
  }
@@ -469,12 +741,10 @@ function declarationReader({drawer,reader,frame,view,link,folder,buttons,typeset
   heading.textContent=name
   hint.textContent=entry.hint||''
   hint.hidden=!entry.hint
-  buttons.hidden=scope.hidden=true
-  disclosure(false)
+  buttons.hidden=true
   back.hidden=false
   back.textContent='← Back to '+(stack.at(-1).current||(base.item.backTitle||base.item.title))
-  view.replaceChildren()
-  render(entry.code,view)
+  loadRecord(entry.source,entry.code)
   guide.hidden=!view.querySelector('a')
   reader.scrollTop=frame.scrollTop=0
  }
@@ -484,7 +754,8 @@ function declarationReader({drawer,reader,frame,view,link,folder,buttons,typeset
   if(!last)return
   if(last.current)show(last.current)
   else section(base.item,base.at)
-  disclosure(last.expanded)
+  currentPassage().modified=last.modified
+  updateReading()
   const target=view.querySelectorAll('a')[last.position]||frame
   target.focus({preventScroll:true})
   reader.scrollTop=last.reader
@@ -494,10 +765,10 @@ function declarationReader({drawer,reader,frame,view,link,folder,buttons,typeset
  back.onclick=restore
  document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||get('live-lean').hasAttribute('open')||drawer.hidden||document.querySelector('dialog[open]'))return
-  if(!tip.hidden){hide();e.preventDefault();e.stopImmediatePropagation()}
+  if(!tip.hidden||pending){hide();e.preventDefault();e.stopImmediatePropagation()}
   else if(stack.length){restore();e.preventDefault();e.stopImmediatePropagation()}
  },true)
- return {render,open,hide,sourceLink}
+ return {drawPassage,open,hide,sourceLink,sources,signatures,spellings,scope,overrides}
 }
 
 // A citation opens beside its passage. The text stays available as the reader follows the code.
@@ -506,23 +777,185 @@ if(!document.getElementById("lean-margin"))return
 const $=id=>document.getElementById(id)
 const drawer=$('lean-margin'),reader=drawer.querySelector('.margin-body')
 const buttons=$('lean-sections'),frame=$('lean-text'),view=frame.querySelector('code')
-const link=$('lean-original'),folder=$('lean-folder'),closer=$('close-lean')
+const link=$('lean-original'),closer=$('close-lean')
 const live=$('live-lean'), launch=$('launch-lean')
-const more=$('lean-more'),details=$('lean-details')
-function disclosure(show){
-  more.setAttribute('aria-expanded',String(show))
-  details.hidden=!show
-  more.textContent=show?'Hide details':$('lean-info').hidden||!$('lean-info').childElementCount?'Source details':'Full statement and sources'
+// A side panel on wide displays, a bottom panel on narrow displays.
+const handle=$('lean-handle')
+const compact=matchMedia('(max-width:760px)')
+const preferredSize={}
+function sizePanel(px,manual=true){
+ const vertical=!compact.matches
+ const span=vertical?innerWidth:innerHeight
+ const min=vertical?350:Math.min(300,Math.round(span*.5))
+ const max=vertical?span-380:Math.floor(span*.94)
+ const value=Math.max(min,Math.min(max,px))
+ const orientation=vertical?'vertical':'horizontal'
+ if(manual)preferredSize[orientation]=value/span
+ handle.setAttribute('aria-orientation',orientation)
+ handle.setAttribute('aria-valuemin',min)
+ handle.setAttribute('aria-valuemax',max)
+ handle.setAttribute('aria-valuenow',Math.round(value))
+ handle.setAttribute('aria-valuetext',Math.round(value*100/span)+'%')
+ document.body.style.setProperty(vertical?'--lean-width':'--lean-height-mobile',value+'px')
 }
-more.onclick=()=>disclosure(details.hidden)
-launch.onclick=()=>{
- if(!active)return
+function resizePanel(){
+ const vertical=!compact.matches
+ const preferred=preferredSize[vertical?'vertical':'horizontal']
+ const initial=vertical?Math.min(600,innerWidth*.42):innerHeight*.69
+ sizePanel(preferred?preferred*(vertical?innerWidth:innerHeight):initial,false)
+}
+window.addEventListener('resize',resizePanel)
+resizePanel()
+handle.onpointerdown=e=>{
+ if(e.button!==0)return
+ handle.setPointerCapture(e.pointerId)
+ drawer.classList.add('sizing')
+}
+handle.onpointermove=e=>{
+ if(handle.hasPointerCapture(e.pointerId))sizePanel(compact.matches?innerHeight-e.clientY:innerWidth-e.clientX)
+}
+handle.onlostpointercapture=()=>drawer.classList.remove('sizing')
+handle.onkeydown=e=>{
+ const horizontal=compact.matches
+ const change=horizontal?{ArrowUp:24,ArrowDown:-24}:{ArrowLeft:24,ArrowRight:-24}
+ const current=horizontal?drawer.offsetHeight:drawer.offsetWidth
+ if(e.key==='Home')sizePanel(0)
+ else if(e.key==='End')sizePanel(Infinity)
+ else if(Object.hasOwn(change,e.key))sizePanel(current+change[e.key])
+ else return
+ e.preventDefault()
+}
+
+// Reading never needs a server. The same saved inputs power the optional live copy.
+const receipt=$('lean-availability'),experiment=$('try-assumption'),statusRow=$('check-row')
+const readings=Object.assign(Object.create(null),inlineReadings)
+let passage=null,loadingAnnotations=false,loadingIndex=false
+function showCode(){
  browser.hide()
- const code=liveExample(active.dataset.lean,$('lean-back').hidden?null:$('lean-heading').textContent,link.href)
- if(code)live.open({code,note:folios[active.dataset.lean].exampleNote||'Editable exercise in Live Lean.'})
+ const {url,body,item,at,modified}=passage
+ const variant=variants[url]
+ const code=modified?body.replace(variant.original,()=>variant.replacement):body
+ const row=modified?readings[variant.key]:body===extracts[url]?readings[url]:null
+ const draw=browser.drawPassage(code,row?.tokens)
+ view.replaceChildren()
+ if(modified){
+  const mark=document.createElement('mark'),i=body.indexOf(variant.original)
+  draw(code.slice(0,i),view,0)
+  draw(variant.replacement,mark,i)
+  view.append(mark)
+  draw(code.slice(i+mark.textContent.length),view,i+mark.textContent.length)
+ }else if(item)paint(body,item,at,draw)
+ else draw(body,view,0)
+ frame.classList.toggle('changed',modified)
+ $('lean-guide').hidden=!view.querySelector('a')
 }
-live.addEventListener('lean-open',()=>{reader.inert=true})
-live.addEventListener('lean-close',()=>{reader.inert=false;launch.focus({preventScroll:true})})
+function loadRecord(url,body,item=null,at=0){
+ passage={url,body,item,at,modified:false,hint:$('lean-hint').textContent}
+ updateReading()
+ if(annotationsUrl&&liveContexts[url]&&!readings[url]&&!loadingAnnotations){
+  loadingAnnotations=true
+  const script=document.createElement('script')
+  script.src=annotationsUrl
+  script.onload=()=>{
+   loadingAnnotations=false
+   Object.assign(readings,script.readings)
+   script.remove()
+   if(active)updateReading()
+  }
+  script.onerror=()=>{loadingAnnotations=false;script.remove()}
+  document.head.append(script)
+ }
+}
+function updateReading(){
+ const {url,body,modified}=passage
+ const row=body===extracts[url]?readings[url]:null
+ // No check mark for a matching name, an unverified source or a failed load.
+ const verified=row&&row.errors.length===0
+ showCode()
+ const variant=variants[url]
+ experiment.hidden=!(verified&&variant&&readings[variant.key]&&passage.item)
+ experiment.textContent=modified?(variant.restore||'Restore original'):(variant?.label||'Try a change')
+ const canEdit=verified||(!liveContexts[url]&&exercise())
+ launch.hidden=!canEdit||typeof live.open!=='function'
+ launch.textContent=verified?'Edit in Live Lean':'Live example'
+ launch.title=verified?'Edit these lines and their setup on live.lean-lang.org':'Try a separate exercise with Live Lean'
+ receipt.textContent=verified?'✓ Checked · Lean '+leanVersion:'Source excerpt'
+ statusRow.className=modified?'failed':verified?'verified':'excerpt'
+ receipt.title=verified?'Recorded with Mathlib at the pinned revision. Live Lean uses its own release.':'No independent check available here.'
+ if(modified){
+  $('lean-hint').textContent=variant.hint||''
+  receipt.textContent=variant.message||'Lean rejected this change'
+  receipt.title=readings[variant.key].errors[0]
+ }
+}
+experiment.onclick=()=>{
+ browser.hide()
+ passage.modified=!passage.modified
+ active.querySelectorAll('.linked').forEach(e=>e.classList.remove('linked'))
+ $('lean-hint').textContent=passage.hint
+ updateReading()
+}
+function exercise(){
+ const symbol=$('lean-back').hidden?null:$('lean-heading').textContent
+ return liveExample(active.dataset.lean,symbol,passage.url)
+}
+function editorOptions(){
+ const {url,body,modified}=passage
+ const preview=view.textContent,context=liveContexts[url]
+ if(context&&body===extracts[url]&&readings[url]?.errors.length===0){
+  const note=modified?variants[url].prompt:context.prompt
+  return {preview,code:context.before+preview+context.after,
+          note:note||'Edit this passage. Lean checks your copy using the server’s Mathlib release.'}
+ }
+ const code=exercise()
+ return typeof code==='string'?{code,note:passage.item?.exampleNote||'Editable exercise in Live Lean.'}:code
+}
+function loadSourceIndex(){
+ if(!indexUrl||loadingIndex||Object.keys(declarations.symbols).length)return
+ loadingIndex=true
+ const script=document.createElement('script')
+ script.src=indexUrl
+ script.onload=()=>{
+  loadingIndex=false
+  if(!script.definitions)return
+  Object.assign(declarations.symbols,script.definitions.symbols)
+  Object.assign(declarations.aliases,script.definitions.aliases)
+  Object.assign(browser.sources,script.definitions.locations)
+  Object.assign(browser.scope,script.definitions.bindings)
+  Object.assign(browser.spellings,script.definitions.spellings)
+  Object.assign(browser.signatures,script.definitions.signatures)
+  Object.assign(browser.overrides,script.definitions.overrides)
+  if(active&&passage)showCode()
+  script.remove()
+ }
+ script.onerror=()=>{loadingIndex=false;script.remove()}
+ document.head.append(script)
+}
+function startLive(){
+ if(!active||launch.hidden){loadSourceIndex();return}
+ if(navigator.onLine===false){
+  loadSourceIndex()
+  launch.textContent='Offline · Retry'
+  return
+ }
+ browser.hide()
+ live.open(editorOptions())
+}
+launch.onclick=startLive
+live.addEventListener('lean-open',()=>{reader.inert=true;drawer.classList.add('has-editor');launch.setAttribute('aria-expanded','true')})
+live.addEventListener('lean-close',()=>{
+ reader.inert=false
+ launch.setAttribute('aria-expanded','false')
+ if(!active||changing)return
+ loadSourceIndex()
+ launch.focus({preventScroll:true})
+})
+let changing=false
+function suspendLive(){
+ changing=true
+ live.close?.()
+ changing=false
+}
 let active=null,word=-1,origin=null,openingScroll=null
 const openers=[...document.querySelectorAll('[data-open-lean]')]
 function updateOpeners(){
@@ -532,24 +965,7 @@ function updateOpeners(){
   button.querySelector('span').textContent=opened?'Close Lean':'View in Lean'
  }
 }
-function typeset(code,box){
- for(const token of code.split(/(\b(?:def|theorem|class|abbrev|exact|by|have|let|intro|induction|using|with|apply|obtain|refine|by_cases|rw|rcases|inferInstance|match|open|in|rfl|simpa|show|fun|from)\b|[∀∃≃↔→∧∨⊤⊥])/gu).entries()){
-  const [n,part]=token
-  if(!part)continue
-  if(n%2){
-    const el=document.createElement('b')
-    el.textContent=part
-    box.append(el)
-  }else{
-   const pieces=part.split(/(?<=[._])(?=[a-zA-Z])/u)
-   for(const [i,p] of pieces.entries()){
-    if(i)box.append(document.createElement('wbr'))
-    box.append(document.createTextNode(p))
-   }
-  }
- }
-}
-const browser=declarationReader({drawer,reader,frame,view,link,folder,buttons,typeset,phrase,section,disclosure})
+const browser=declarationReader({drawer,reader,frame,view,link,buttons,phrase,section,loadRecord,updateReading,currentPassage:()=>passage})
 function phrase(item,index){
  word=index
  $('lean-hint').textContent=item.gloss[index][1]
@@ -557,7 +973,7 @@ function phrase(item,index){
  for(const e of spans)e.classList.toggle('linked',Number(e.dataset.word)===index||(item.relatedWords?.[index]||[]).includes(Number(e.dataset.word)))
  for(const b of view.querySelectorAll('[data-word]'))b.classList.toggle('matched',Number(b.dataset.word)===index)
 }
-function paint(code,item,at){
+function paint(code,item,at,draw){
  view.replaceChildren()
  const matches=[]
  for(const [i,[t,,page=0]] of (item.gloss||[]).entries()){
@@ -572,13 +988,13 @@ function paint(code,item,at){
  let pos=0
  for(const {i,t,start} of matches.sort((a,b)=>a.start-b.start)){
   if(start<pos)continue
-  browser.render(code.slice(pos,start),view)
+  draw(code.slice(pos,start),view,pos)
   const b=document.createElement(i===-1?'mark':'span')
-  browser.render(t,b)
+  draw(t,b,start)
   if(i!==-1){
    b.dataset.word=i
    b.onclick=()=>phrase(item,i)
-   if(!b.querySelector('a')){
+   if(!b.querySelector('a,.lean-type,.lean-keyword')){
     b.tabIndex=0
     b.setAttribute('role','button')
     b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();phrase(item,i)}}
@@ -587,26 +1003,24 @@ function paint(code,item,at){
   view.append(b)
   pos=start+t.length
  }
- browser.render(code.slice(pos),view)
+ draw(code.slice(pos),view,pos)
  $('lean-guide').hidden=!view.querySelector('a')
  if(word>=0&&matches.some(m=>m.i===word))phrase(item,word)
 }
 function section(item,at){
- live.dispose?.()
+ suspendLive()
  browser.open(item,at)
- disclosure(false)
  const [label,url]=item.sections[at]
- browser.sourceLink(url,item.related)
- launch.hidden=typeof live.open!=='function'||!liveExample(active.dataset.lean,null,url)
+ browser.sourceLink(url)
  $('lean-hint').textContent=item.notes?.[label]||item.hint||''
  active.querySelectorAll('.linked').forEach(e=>e.classList.remove('linked'))
- paint(extracts[url],item,at)
+ loadRecord(url,extracts[url],item,at)
  frame.scrollTop=0
  for(const [n,b] of Array.from(buttons.children).entries())b.setAttribute('aria-pressed',String(n===at))
 }
 function close(returnFocus=true){
  if(!active)return
- live.dispose?.()
+ suspendLive()
  const src=active, top=src.getBoundingClientRect().top,atTop=window.scrollY<3
  const reset=openingScroll&&Math.abs(window.scrollY-openingScroll.end)<2
  src.setAttribute('aria-expanded','false')
@@ -614,6 +1028,7 @@ function close(returnFocus=true){
  active=null
  updateOpeners()
  browser.hide()
+ drawer.inert=true
  drawer.hidden=true
  document.body.classList.remove('with-lean')
  if(returnFocus)(origin||src).focus({preventScroll:true})
@@ -630,6 +1045,7 @@ function display(trigger,index=-1,from=trigger){
  const page=item.gloss?.[word]?.[2]??0
  if(active===trigger){
   section(item,page)
+  loadSourceIndex()
   reader.scrollTop=0
   return
  }
@@ -644,14 +1060,6 @@ function display(trigger,index=-1,from=trigger){
  drawer.classList.toggle('parallel',Boolean(item.relatedWords))
  $('lean-heading').textContent=item.title
  $('lean-hint').textContent=item.hint
- const scope=$('lean-info')
- scope.replaceChildren()
- if(item.scope){
-   const h=document.createElement('h3'),p=document.createElement('p')
-   h.textContent='Full statement'
-   p.textContent=item.scope
-   scope.append(h,p)
- }
  buttons.replaceChildren()
  if(item.sections.length>1)item.sections.forEach(([label],i)=>{
    const b=document.createElement('button')
@@ -662,7 +1070,9 @@ function display(trigger,index=-1,from=trigger){
  })
  section(item,page)
  drawer.hidden=false
+ drawer.inert=false
  document.body.classList.add('with-lean')
+ loadSourceIndex()
  reader.scrollTop=0
  const bounds=drawer.getBoundingClientRect()
  const limit=bounds.left<4?bounds.top:innerHeight
@@ -698,7 +1108,7 @@ if(requested)window.addEventListener('load',()=>requestAnimationFrame(()=>{
  const target=[...scope.querySelectorAll('[data-lean]')].find(el=>el.dataset.lean===requested)
  if(active||!target||!target.getClientRects().length)return
  target.scrollIntoView({block:'center',behavior:'instant'})
- display(target,keyPhrase(target))
+ display(target,keyPhrase(target),target)
 }),{once:true})
 window.addEventListener('hashchange',()=>{
  if(active&&(!active.getClientRects().length))close(false)
@@ -717,7 +1127,7 @@ document.addEventListener('click',e=>{
 <!-- Source acknowledgments and Apache license
 
 
-[Source data](source.json) retains original lines and revision links. The two short theorem excerpts are from AxiomMath/CFSG at b74053f. The explanatory text and live exercises are separate. The illustrations come from [CFSG-story](https://github.com/homeowmorphism/CFSG-story).
+[Source data](source.json) retains original lines and revision links. The two clauses and [two supporting proofs](example/proofs.json) come from AxiomMath/CFSG at b74053f. The [definition previews](example/index.json) include links to their precise source lines. The explanatory text and live exercises are separate. The illustrations come from [CFSG-story](https://github.com/homeowmorphism/CFSG-story).
 
 The following definitions are distributed under [Apache 2.0](Lean-license.txt). The credits below follow their source headers.
 

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lean-reader-toolkit"
+version = "0.2.0"
+description = "Connect mathematical prose to annotated Lean source and pinned definitions."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+packages = ["lean_reader", "lean_reader.live"]
+package-dir = {"lean_reader.live" = "live"}
+
+[tool.setuptools.package-data]
+lean_reader = ["*.js", "*.css", "*.lean"]
+"lean_reader.live" = ["lean-live.js"]

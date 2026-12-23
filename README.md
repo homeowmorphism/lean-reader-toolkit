@@ -1,63 +1,40 @@
 # Lean Reader Toolkit
 
-[**Try it in CFSG-story →**](https://homeowmorphism.com/CFSG-story/?lean=cyclic#cyclic) &nbsp; · &nbsp; [Build a reading](GUIDE.md) &nbsp; · &nbsp; [Embed Live Lean](live/README.md) &nbsp; · &nbsp; [CFSG-story source](https://github.com/homeowmorphism/CFSG-story)
+**[Open the two-proof demo](demo.html)** · [Build an article](GUIDE.md) · [Propose a note](NOTES.md) · [Embed Live Lean](live/README.md) · [CFSG-story](https://github.com/homeowmorphism/CFSG-story)
 
-A reader encounters a sentence in an article. *A cyclic group of prime order is simple.* Where does “prime” enter the proof? What does “simple” mean? What breaks if we change seven to eight?
+Why does a cyclic group need *prime* order to be simple? Click **prime order** in the demo. The reader opens [Axiom’s four-line proof](https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37) at `p.Prime`. Try **p ≠ 0 instead**. Lean still needs a proof that the number is prime. On a six-hour clock, the even positions show exactly what goes wrong.
 
-We built this toolkit for [CFSG-story](https://homeowmorphism.com/CFSG-story/), an illustrated history of the classification of finite simple groups. The article stays in view while the reader follows the mathematics into Lean.
+This is the reader behind CFSG-story. The Python package turns an article, its cited Lean excerpts and an optional definition index into static HTML assets. It works independently of the story. Download [demo.html](demo.html) and open it locally to try the reader offline.
 
-[![The phrase prime order highlighted beside the hypothesis p.Prime in Axiom’s proof.](docs/images/sentence.jpg)](https://homeowmorphism.com/CFSG-story/?lean=cyclic#cyclic)
+[![A phrase in the story alongside the corresponding hypothesis in Lean.](docs/images/sentence.jpg)](demo.html)
 
-## Follow a definition
+## What you can reuse
 
-Open [the clock example](https://homeowmorphism.com/CFSG-story/?lean=cyclic#cyclic). Select **prime order** in the prose to see `p.Prime` in [Axiom’s proof](https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37). Hover over `IsSimpleGroup` to preview its definition. Select it, then `H.Normal`, to see the condition a normal subgroup has to satisfy. **Back** retraces the steps. **Axiom source** and **Mathlib source** open the cited lines on GitHub.
+| Feature | How to try it | Source |
+| --- | --- | --- |
+| Inline explanations | Click a phrase in the article to highlight its Lean counterpart. | [Markup](lean_reader/markup.py) and [reader](lean_reader/reader.js) |
+| Definition navigation | Hover over `IsSimpleGroup`, then follow it to `H.Normal`. Back retraces your path. Ctrl-click or ⌘-click goes to the declaration on GitHub. | [Navigation](lean_reader/browse.js) and [definition lookup](lean_reader/locations.py) |
+| Build-time checks | The two proofs have saved Lean results. The **Classification** tab shows a source excerpt. Change a checked input and the build refuses stale results. | [Checker](lean_reader/checks.py) and [SubVerso exporter](lean_reader/Read.lean) |
+| Notes from people or agents | Each note identifies one phrase, a pinned revision and a contributor. Only selected versions enter the article. | [Contribution format](NOTES.md) and [sample notes](example/notes.json) |
+| Optional live editing | On a checked proof, choose **Edit in Live Lean**. The editor gets a copy of those exact lines and their setup. | [Standalone web component](live/lean-live.js) |
+| Small permutation groups | Enumerate a group and calculate its conjugacy classes separately from the reader. | [JavaScript](permutations.js) |
 
-| Preview a name | Follow it into Mathlib |
+| Hover over a name | Follow its definition |
 | --- | --- |
-| ![Hovering over IsSimpleGroup displays the definition.](docs/images/hover.jpg) | ![The definition of Subgroup.Normal and the way back to IsSimpleGroup.](docs/images/definition.jpg) |
+| ![The reader previews IsSimpleGroup beside the text.](docs/images/hover.jpg) | ![The definition of Subgroup.Normal with a path back.](docs/images/definition.jpg) |
 
-The **source reader** uses excerpts and an index supplied with the article. It works offline after the files load. A reader can follow any path in that index. A name outside the index has no local definition to open.
+Screenshots show the original CFSG-story integration. The standalone demo has the current controls.
 
-## Change the mathematics
+## Build and test
 
-Return to **Prime order** and choose **Live example**. Change `Nat.Prime 7` to `Nat.Prime 8`. The proof fails because 8 is divisible by 2. Try 11. Click `#print ZMod` to inspect the definition of modular arithmetic.
-
-[![The Live Lean editor sits beside the same paragraph. The output pane shows ZMod.](docs/images/live.jpg)](https://homeowmorphism.com/CFSG-story/?lean=cyclic#cyclic)
-
-The **live component** opens an editable exercise on [Live Lean](https://live.lean-lang.org/). The remote server provides checking, hovers and the InfoView. The server’s installed libraries determine which names it can resolve. The CFSG-story exercise runs in Mathlib. The full Axiom proof stays in the source reader. Opening a shared passage link by itself starts no editor session.
-
-## More of CFSG-story
-
-- [Why five letters?](https://homeowmorphism.com/CFSG-story/?lean=alternating#alternating) Compare the bound `5 ≤ n` with the 60 elements of A₅, then try the Cayley graph.
-- [Galois’s letter](https://homeowmorphism.com/CFSG-story/history.html#letter) Select matching phrases in a mathematical claim and its Lean expression.
-- [The theorem](https://homeowmorphism.com/CFSG-story/) Choose **View in Lean** and trace the four classes from the statement to their constructions.
-
-## Use the tools in your own article
-
-| What you want | Where to start |
-| --- | --- |
-| Put a cited declaration beside a sentence | [Example builder](build.py) · [Markup](lean_reader/markup.py) · [Reader](lean_reader/reader.js) · [Styles](lean_reader/reader.css) |
-| Add hover previews, navigation and Back | [Declaration index](lean_reader/index.py) · [Source data](source.json) · [Navigation](lean_reader/browse.js) |
-| Pair phrases in two texts | [Parallel reading](lean_reader/parallel.js) |
-| Add just the editable Lean window | [Single web component](live/lean-live.js) · [Configuration and hosting](live/docs/usage.md) |
-| Compute conjugacy classes of small permutation groups | [Standalone JavaScript](permutations.js) · [Worked example](GUIDE.md#compute-a-small-group) |
-
-For a small starting point, download the raw [single-file example](demo.html). It uses two clauses of [Axiom’s theorem](https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CFSG_classification.lean#L4636-L4641) and two exercises, [a walk on a clock](Example.lean) and [a permutation of five letters](Alternating.lean). You can open the file directly in a browser.
-
-[![Two worked examples in the standalone reader.](docs/images/example.jpg)](demo.html)
-
-### Build and test
-
-Python 3.10+ and Node 18+ suffice for the build and tests. The last two commands are optional checks with Lean 4.36.0.
+Python 3.10+ is enough to build the included article with its saved annotations. Use Node 18+ to run the JavaScript tests.
 
 ```sh
 python3 -B build.py
 python3 -B -m unittest
-node --test permutations.test.cjs live/test.cjs
-lean Example.lean
-lean Alternating.lean
+node --test navigation.test.cjs permutations.test.cjs live/test.cjs
 ```
 
-[Integration guide](GUIDE.md) · [Sources, credits and licenses](GUIDE.md#sources-and-permissions) · [Lean Web upstream](https://github.com/leanprover-community/lean4web)
+To import the reader from another project, install this directory in a virtual environment with `python3 -m pip install .`. See the [guide](GUIDE.md) for a minimal example and the optional Lean build. No Lean installation is needed by readers.
 
-The reader and editor live in this repository. Use only public examples with the public editor service.
+The check mark covers the displayed Lean code in its recorded context. Explanations need editorial review. Opening an article does not contact a Lean server. Only send public examples to the public editor. See [sources and permissions](GUIDE.md#sources-and-permissions).

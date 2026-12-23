@@ -1,0 +1,10 @@
+{
+  "cyclic": {
+    "prime": "3b491485f75b649d56068df732d3bd32dc1c5e636a25cbdeca75126b9c12ef4b",
+    "normal": "6dff23416fdc209d86d9645962d222461ddb62f7c100a0ad1357907677dffbe1"
+  },
+  "alternating": {
+    "bound": "98c4cda621c1316311b41e6f3183b7dc54a5132c88d43ab8f542f57dba4fb044",
+    "even": "e6c146a90336a79f6ea28c12048a92ffdb235b1ee7c25ebb11582fcd7cdac0b1"
+  }
+}

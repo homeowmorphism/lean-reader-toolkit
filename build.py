@@ -1,39 +1,43 @@
 """Build a self-contained reader using two clauses from the CFSG project."""
 from pathlib import Path
 import json
-from lean_reader import bundle, mark_proofs, opener, panel, stylesheet
+import argparse
+from lean_reader.checks import CheckPlan
+from lean_reader.notes import reviewed_gloss
+from lean_reader import live_script, bundle, mark_proofs, opener, panel, stylesheet
 
 here = Path(__file__).parent
 read = lambda path: (here / path).read_text(encoding='utf-8')
 symbols = json.loads(read('source.json'))
 clauses = {key: symbols.pop(key) for key in ('cyclic', 'alternating')}
-aliases = {'p.Prime': 'Nat.Prime', 'H.Normal': 'Subgroup.Normal', 'ℕ': 'Nat'}
-topics = {
-    'cyclic': {
-        'title': 'Cyclic groups of prime order',
-        'hint': 'ZMod p is the group of residues under addition. Multiplicative writes that same operation as a product.',
-        'sections': [('Cyclic groups', clauses['cyclic']['source'])],
-        'gloss': [('p.Prime', 'The number of positions must be prime. Seven qualifies and six does not.'),
-                  ('IsSimpleGroup', 'Every normal subgroup is either the identity subgroup or the whole group.')],
-        'defaultWord': 0,
-        'scope': 'For each prime p the group of residues modulo p is finite, nontrivial and simple. The walk illustrates the difference between two particular clocks.',
-        'example': read('Example.lean'),
-        'exampleNote': 'In the first example change walk 7 to walk 6. Can a step of two ever land on 1?'
-    },
-    'alternating': {
-        'title': 'Alternating groups',
-        'hint': 'Fin n supplies n letters. The alternating group consists of the even permutations of those letters.',
-        'sections': [('Alternating groups', clauses['alternating']['source'])],
-        'gloss': [('5 ≤ n', 'Here n counts letters. A₅ has five letters and 60 group elements.'),
-                  ('IsSimpleGroup', 'A normal subgroup of Aₙ contains just the identity or every even permutation when n is at least five.')],
-        'defaultWord': 0,
-        'scope': 'This clause gives finiteness, nontriviality and simplicity for every n at least five. The live calculation follows a single even permutation.',
-        'example': read('Alternating.lean'),
-        'exampleNote': 'Reverse the order of the two swaps in cycle. Which way does 1 move now?'
-    }
-}
+proofs = json.loads(read('example/proofs.json'))
+excerpts = {p['source']:p['code'] for p in [*proofs.values(), *clauses.values()]}
+index = dict(json.loads(read('example/index.json')), symbols=symbols)
+notes = json.loads(read('example/notes.json'))
+selected = json.loads(read('example/selected.json'))
+topics = {}
+for key, label in [('cyclic', 'Cyclic groups of prime order'), ('alternating', 'Alternating groups')]:
+    sections = [('Proof', proofs[key]['source']), ('Classification', clauses[key]['source'])]
+    topics[key] = dict(title=label, sections=sections, defaultWord=0,
+        hint='Select a highlighted phrase in the article to see its explanation.',
+        gloss=reviewed_gloss(notes, selected[key], sections, excerpts))
+
+variant = dict(key='nonzero', original='[Fact p.Prime]', replacement='[NeZero p]',
+    expected='Fact (Nat.Prime p)', label='Try p ≠ 0 instead', restore='Restore prime p',
+    hint='Six is nonzero. Its even residues form a proper nontrivial normal subgroup.',
+    message='Lean still needs a proof that p is prime.',
+    prompt='Restore [Fact p.Prime] to repair the proof.')
+checks = CheckPlan(excerpts, {p['source']:p['context'] for p in proofs.values()},
+                   {proofs['cyclic']['source']:variant})
+records = here/'example/checked.js'
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--subverso',type=Path,help='Recheck the proofs with this SubVerso checkout')
+args = parser.parse_args()
+if args.subverso:
+    checks.build(args.subverso, records)
+
 theorem_url = clauses['cyclic']['source'].split('#')[0] + '#L4633-L4648'
-site = 'https://homeowmorphism.com/CFSG-story/'
+site = 'https://github.com/homeowmorphism/CFSG-story'
 def passage(key, heading, text):
     illustration = read('illustrations/' + key + '.svg')
     return f"""<section data-lean-scope>
@@ -45,8 +49,8 @@ first = passage('cyclic', 'A clock with seven ticks', """<p>Start at 0 and jump 
 <p>{{cyclic|A cyclic group of ~^0^prime order^~ is ^1^simple^.}}</p>""")
 second = passage('alternating', 'Five letters, sixty permutations', """<p>Swap 1 with 5, then 1 with 2. The result is the cycle (1 5 2). Two swaps make it even. It’s one of the 60 elements of the alternating group A₅.</p>
 <p>{{alternating|The alternating group on ~^0^five or more letters^~ is ^1^simple^.}}</p>""")
-script = bundle(topics, {v['source']: v['code'] for v in clauses.values()},
-                {'symbols': symbols, 'aliases': aliases},
+script = bundle(topics, excerpts, index, checks=checks, annotations=records,
+                inline_annotations=True,
                 repositories={'lean4': 'Lean', 'mathlib4': 'Mathlib', 'CFSG': 'Axiom'})
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -69,12 +73,12 @@ footer small{{display:block;font:.81rem/1.55 system-ui}}
 </style></head><body><main>
 <header>CFSG-story  /  Lean 4</header>
 <h1>Two families of simple groups</h1>
-<p>Choose an underlined phrase to see its place in Axiom’s proof. Follow <b>IsSimpleGroup</b> to find out what “simple” means.</p>
+<p>Choose an underlined phrase to see its place in Axiom’s proof. Hover over <b>IsSimpleGroup</b> for its definition, or click to explore it.</p>
 {first}{second}
-<footer><p><a href="{site}#cyclic">Try the clocks</a> &ensp;·&ensp; <a href="{site}#alternating">Explore the graph of A₅</a></p>
-<small>Excerpts from <a href="{theorem_url}">Axiom’s CFSG theorem</a>. Definitions from Mathlib and Lean 4. Select a linked name to follow its definition. The optional live examples run separate calculations at live.lean-lang.org.</small></footer>
+<footer><p><a href="{theorem_url}">Axiom’s classification theorem</a> &ensp;·&ensp; <a href="{site}">CFSG-story</a></p>
+<small>These sample notes were written by an agent. The check mark applies to the Lean proof. Choose “Edit in Live Lean” to send a copy of that proof and its setup to live.lean-lang.org.</small></footer>
 </main>{panel()}
-<script>{read('live/lean-live.js')}</script>
+<script>{live_script()}</script>
 <script>{script}</script>
 <!-- Source acknowledgments and Apache license
 {read('GUIDE.md').split('## Sources and permissions')[-1]}
