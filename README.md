@@ -1,10 +1,10 @@
 # Lean Reader Toolkit
 
-**Write mathematics in ordinary language. Let readers explore the Lean behind it.**
+Lean Reader Toolkit is a reusable publishing pipeline for mathematical articles backed by Lean. It builds static HTML pages where readers can select a phrase and inspect the corresponding Lean code in the margin.
 
-In [CFSG-story](https://homeowmorphism.com/CFSG-story/), follow the classification of finite simple groups from Galois’s last letter to a modern formal proof. Click a phrase in the story and the corresponding Lean appears in the margin.
+[CFSG-story](https://homeowmorphism.com/CFSG-story/) uses the toolkit to tell the history of the classification of finite simple groups, from Galois’s last letter to a modern formal proof.
 
-**[Open the demo](https://homeowmorphism.com/CFSG-story/)** · [Story source](https://github.com/homeowmorphism/CFSG-story) · [How it works](ARCHITECTURE.md) · [Build guide](GUIDE.md)
+**[Open the demo](https://homeowmorphism.com/CFSG-story/)** · [Story source](https://github.com/homeowmorphism/CFSG-story) · [Components](#what-runs-where) · [Architecture](ARCHITECTURE.md) · [Build guide](GUIDE.md)
 
 ## Try one sentence
 
@@ -46,7 +46,7 @@ The same files work for people and agents. [Add your own passage](GUIDE.md#build
 
 ## Bring your own Literature Links
 
-The reader uses [Literature Links](https://github.com/mathlib-initiative/literature-links) under the hood. The build turns the short mapping above into a standard record and uses that record to decide what to open. The four records also go into `example/literature-links.jsonl` for other tools to read.
+The build converts the short mappings above into [Literature Links](https://github.com/mathlib-initiative/literature-links) records. It uses those records to determine which code each phrase opens and writes all four sample records to `example/literature-links.jsonl` for other tools to read.
 
 You can skip the shorthand. Try this with [ordinary HTML](example/plain.html) and [two independently written annotations](example/contributed.jsonl).
 
@@ -62,9 +62,15 @@ Open `example/imported.html`. **Prime order** opens the hypothesis `p.Prime`. Th
 
 [![Authors choose the links. Lean and SubVerso prepare checked examples and the reader uses saved data. The live editor is optional.](docs/architecture.svg)](ARCHITECTURE.md)
 
-- **At build time**, [the checker](lean_reader/checks.py) runs Lean on selected proofs. [The SubVerso adapter](lean_reader/Read.lean) saves names, types and locations within the text. A normal rebuild reuses the saved results and verifies their inputs.
-- **In the browser**, [the reader](lean_reader/reader.js) highlights the chosen expression. A separate [index](https://github.com/homeowmorphism/CFSG-story/blob/main/definitions.py) supplies definitions and pinned GitHub destinations. Hover or use keyboard focus for a preview.
-- **On request**, [the Live Lean component](live/) opens an editable copy on the public server. Its Mathlib version may differ from the saved check. Only send public code.
+The generated pages need **no Lean server**. Reading, saved type information and local definition lookup work offline. External source links and the optional live editor require a connection.
+
+| Component | What it does |
+| --- | --- |
+| [Annotation generator](lean_reader/literature.py) | Converts phrase mappings into Literature Links records with HTML quotes and pinned Lean source locations. It records exact byte ranges when source positions are available. |
+| [Literature Links compiler](lean_reader/links.py) | Resolves HTML-to-Lean records against the article and local Lean excerpts at build time. It creates clickable phrases in plain HTML or assigns destinations to controls in an existing layout. |
+| [SubVerso integration](lean_reader/Read.lean) | Saves names, types and source positions from selected Lean checks for offline previews on hover or keyboard focus. The [checker](lean_reader/checks.py) verifies the saved inputs on a normal rebuild. |
+| [Declaration browser](lean_reader/browse.js) | Follows indexed definitions in the margin, keeps a **Back** history and links to declarations at pinned GitHub revisions. |
+| [Live Lean integration](live/) | Opens an editable copy of a supported example in the embedded [Live Lean](https://live.lean-lang.org/) editor on request. The public service receives the code and its setup. Its Mathlib version may differ from the saved check. |
 
 In the story, **Checked** means Lean accepted that passage in its recorded context. **Source excerpt** identifies lines shown without an independent check here. The checks cover 41 of the story’s 88 excerpts. They do not certify the entire classification, the English or the phrase links.
 
