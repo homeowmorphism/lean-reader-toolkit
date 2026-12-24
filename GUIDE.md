@@ -64,6 +64,44 @@ The one-file example displays a source excerpt. It has no saved proof check. `li
 <lean-live>#eval 2 + 3</lean-live>
 ```
 
+## Read Literature Links
+
+[Literature Links](https://github.com/mathlib-initiative/literature-links) records specify the destinations that the reader opens. For a working example, the only connections between [this page](example/plain.html) and the two sample proofs are in [this JSONL file](example/contributed.jsonl).
+
+```sh
+python3 -B build.py --article example/plain.html --links example/contributed.jsonl
+```
+
+The command writes `example/imported.html`. It uses the sample’s local Lean excerpts, positions, definition index and saved checks. Supply your own trusted HTML with the same two proofs by changing both paths. Use the page’s file name as the HTML URI and keep the two inputs together. The command does not modify the input article.
+
+For a different Lean project, use the library. This example assumes that `url` identifies a particular line range in a pinned GitHub Lean file, as in [Build a reading](#build-a-reading), and that `original.lean` holds the exact file bytes at that revision.
+
+```python
+from pathlib import Path
+from lean_reader import source_slice
+from lean_reader.literature import source_position
+from lean_reader.links import loads, render_article
+
+raw = Path("original.lean").read_bytes()
+code = source_slice(raw.decode(), url)
+inputs = loads(Path("links.jsonl").read_text(encoding="utf-8"))
+html = Path("notes.html").read_bytes().decode()
+page = render_article(html, "notes.html", inputs, {url: code},
+                      positions={url: source_position(raw, url, code)})
+Path("reader.html").write_bytes(page.encode())
+```
+
+Repeat the mapping entries for additional excerpts. For a declaration selector, give `source_position` the fully qualified `declaration` and the range that holds it. Supply `roots` when the Lean source root differs from the repository root. The illustration above enables reading and highlighting. To include definitions and compiler data, pass the optional `index`, `checks` and `annotations` arguments as in [build.py](build.py).
+
+### Supported records
+
+- Use one self-contained JSON object or one object per line. Each link needs one HTML subject and one Lean object. The reader compares URIs as provided. Keep relative references beside the files that they describe.
+- Select prose by a unique quote, optionally with prefix and suffix, or an element ID in `fragment`. For a new article, use ordinary HTML with explicit head and body tags. Each selection must fit in one plain text node outside interactive elements. Supply trusted page templates. The importer does not sanitize the surrounding HTML.
+- Select a known declaration, an inclusive pair of module lines or a versioned half-open byte range. The local catalog must resolve each target uniquely. With no Lean version supplied, the reader uses a unique local match. Pin the revision for reproducible links. Locations in PDF or LaTeX, CSS selectors, folder defaults, joint targets and checked absences are outside this reader’s scope.
+- Supplied HTML digests and Lean transcriptions must match. The reader treats a note as text. No title, URI, relation or review status can grant a Lean check. Run the [upstream validator](https://github.com/mathlib-initiative/literature-links#try-it) to check the complete format.
+
+For a page with an existing layout, use `compile_page` with its topics and excerpts. It compiles shorthand by default. Pass `records=loads(text)` to provide all the bindings yourself. Each control must resolve to a registered topic or a highlighted phrase within it. For example, after building the formatted sample, run `python3 -B build.py --links example/literature-links.jsonl --stdout` to reproduce it from the companion file. In this mode the template supplies the placement and the records supply the destinations.
+
 ## Export Literature Links
 
 Run `python3 -B build.py` to regenerate `example/literature-links.jsonl` alongside the sample page. Each line is a self-contained annotation in the [format maintained by the Literature Links contributors](https://github.com/mathlib-initiative/literature-links/blob/main/docs/spec.md). The `--stdout` option still emits only HTML.

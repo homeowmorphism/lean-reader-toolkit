@@ -44,11 +44,19 @@ Open the generated `example/reading.html` in a browser. Both links still work. T
 
 The same files work for people and agents. [Add your own passage](GUIDE.md#build-a-reading) or [propose a note](NOTES.md).
 
-## Share the links
+## Bring your own Literature Links
 
-Each build also writes `example/literature-links.jsonl`. The four links in the sample are ready for other tools to read in the [Literature Links](https://github.com/mathlib-initiative/literature-links) format. For example, the record for **prime order** points to the seven bytes spelling `p.Prime` in the original Lean file at a fixed commit.
+The reader uses [Literature Links](https://github.com/mathlib-initiative/literature-links) under the hood. The build turns the short mapping above into a standard record and uses that record to decide what to open. The four records also go into `example/literature-links.jsonl` for other tools to read.
 
-[Export your article](GUIDE.md#export-literature-links) · [Browse CFSG-story’s annotations](https://github.com/homeowmorphism/CFSG-story/blob/main/dist/literature-links.jsonl)
+You can skip the shorthand. Try this with [ordinary HTML](example/plain.html) and [two independently written annotations](example/contributed.jsonl).
+
+```sh
+python3 -B build.py --article example/plain.html --links example/contributed.jsonl
+```
+
+Open `example/imported.html`. **Prime order** opens the hypothesis `p.Prime`. The last sentence opens the alternating group theorem. Try changing the first quote to `Seven is prime` in the JSONL file and rebuilding. The link moves without an edit to the article.
+
+[Supported inputs and custom projects](GUIDE.md#read-literature-links) · [CFSG-story’s records](https://github.com/homeowmorphism/CFSG-story/blob/main/dist/literature-links.jsonl)
 
 ## What runs where
 

@@ -1,4 +1,4 @@
-"""Build a standalone article from example/article.json and its saved Lean checks."""
+"""Build a reader from a plain article and Literature Links or the short authoring example."""
 from pathlib import Path
 import json
 import argparse
@@ -7,7 +7,8 @@ from html import escape
 from urllib.parse import quote
 from lean_reader.checks import CheckPlan
 from lean_reader.notes import reviewed_gloss
-from lean_reader.literature import annotations, jsonl
+from lean_reader.literature import jsonl
+from lean_reader.links import compile_page, loads, render_article
 from lean_reader import live_script, bundle, linked_sentence, panel, stylesheet
 
 here = Path(__file__).parent
@@ -20,26 +21,11 @@ def unique_fields(pairs):
         fields[name] = value
     return fields
 
-source = read('example/article.json')
-try:
-    article = json.loads(source, object_pairs_hook=unique_fields)
-except ValueError as error:
-    raise SystemExit(f'example/article.json: {error}') from None
 symbols = json.loads(read('source.json'))
 clauses = {key: symbols.pop(key) for key in ('cyclic', 'alternating')}
 proofs = json.loads(read('example/proofs.json'))
 excerpts = {p['source']:p['code'] for p in [*proofs.values(), *clauses.values()]}
 index = dict(json.loads(read('example/index.json')), symbols=symbols)
-notes = json.loads(read('example/notes.json'))
-selected = json.loads(read('example/selected.json'))
-topics = {}
-for key, label in [('cyclic', 'Cyclic groups of prime order'), ('alternating', 'Alternating groups')]:
-    sections = [('Proof', proofs[key]['source']), ('Classification', clauses[key]['source'])]
-    topics[key] = dict(title=label, sections=sections,
-        hint='Follow an underlined name to read its definition.',
-        notes={'Classification': 'This clause comes from the full classification theorem. It needs the surrounding project, so this example shows the source without a separate Lean check.'},
-        gloss=reviewed_gloss(notes, selected[key], sections, excerpts))
-
 variant = dict(key='nonzero', original='[Fact p.Prime]', replacement='[NeZero p]',
     expected='Fact (Nat.Prime p)', label='Try p ≠ 0 instead', restore='Restore prime p',
     hint='Six is nonzero. Its even residues form a proper nontrivial normal subgroup.',
@@ -51,11 +37,57 @@ records = here/'example/checked.js'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--subverso',type=Path,help='Recheck the proofs with this SubVerso checkout')
 parser.add_argument('--stdout', action='store_true', help='Write the article to standard output instead of example/reading.html')
+parser.add_argument('--links', type=Path, help='Use a complete Literature Links JSON or JSONL file')
+parser.add_argument('--article', type=Path, help='Bind --links to a plain local HTML page using the sample proofs')
 args = parser.parse_args()
-if set(article) != set(topics):
-    parser.error('Each example needs one article section and one proof topic.')
 if args.subverso:
     checks.build(args.subverso, records)
+
+positions = json.loads(read('example/positions.json'))
+try:
+    links_in = loads(args.links.read_text(encoding='utf-8')) if args.links else None
+except (OSError, ValueError) as error:
+    parser.error(str(error))
+credits = f"""<!-- Source acknowledgments and Apache license
+{read('GUIDE.md').split('## Sources and permissions')[-1]}
+{read('Lean-license.txt')}
+-->"""
+if args.article:
+    if links_in is None:
+        parser.error('Supply --links with --article')
+    output = here/'example/imported.html'
+    if not args.stdout and output.resolve() in {args.article.resolve(), args.links.resolve()}:
+        parser.error('Use --stdout to avoid overwriting the input')
+    try:
+        page = render_article(args.article.read_bytes().decode(), args.article.name, links_in,
+                              excerpts, positions=positions, index=index, checks=checks,
+                              annotations=records)
+    except ValueError as error:
+        parser.error(str(error))
+    result = (page + credits).encode()
+    if args.stdout:
+        sys.stdout.buffer.write(result)
+    else:
+        output.write_bytes(result)
+    sys.exit(0)
+
+source = read('example/article.json')
+try:
+    article = json.loads(source, object_pairs_hook=unique_fields)
+except ValueError as error:
+    raise SystemExit(f'example/article.json: {error}') from None
+notes = json.loads(read('example/notes.json'))
+selected = json.loads(read('example/selected.json'))
+topics = {}
+for key, label in [('cyclic', 'Cyclic groups of prime order'), ('alternating', 'Alternating groups')]:
+    sections = [('Proof', proofs[key]['source']), ('Classification', clauses[key]['source'])]
+    topics[key] = dict(title=label, sections=sections,
+        hint='Follow an underlined name to read its definition.',
+        notes={'Classification': 'This clause comes from the full classification theorem. It needs the surrounding project, so this example shows the source without a separate Lean check.'},
+        gloss=reviewed_gloss(notes, selected[key], sections, excerpts))
+
+if set(article) != set(topics):
+    parser.error('Each example needs one article section and one proof topic.')
 
 theorem_url = clauses['cyclic']['source'].split('#')[0] + '#L4633-L4648'
 site = 'https://github.com/homeowmorphism/CFSG-story'
@@ -77,10 +109,6 @@ def passage(key):
 script = bundle(topics, excerpts, index, checks=checks, annotations=records,
                 inline_annotations=True,
                 repositories={'lean4': 'Lean', 'mathlib4': 'Mathlib', 'CFSG': 'Axiom'})
-credits = f"""<!-- Source acknowledgments and Apache license
-{read('GUIDE.md').split('## Sources and permissions')[-1]}
-{read('Lean-license.txt')}
--->"""
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -114,10 +142,12 @@ footer small{{display:block;font:.81rem/1.55 system-ui}}
 <script>{script}</script>
 {credits}
 </body></html>"""
+try:
+    page, links = compile_page(page, 'reading.html', topics, excerpts, positions=positions, records=links_in)
+except ValueError as error:
+    parser.error(str(error))
 if args.stdout:
     sys.stdout.buffer.write(page.encode('utf-8'))
 else:
-    links = annotations(page, 'reading.html', topics, excerpts,
-                        positions=json.loads(read('example/positions.json')))
     (here/'example/reading.html').write_bytes(page.encode())
     (here/'example/literature-links.jsonl').write_bytes(jsonl(links).encode())

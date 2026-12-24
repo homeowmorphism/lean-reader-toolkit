@@ -1,6 +1,6 @@
-"""Build Literature Links v1 records from the reader's HTML and source selections.
+"""Author Literature Links v1 records from the reader's HTML and source selections.
 
-This module is optional. Neither the browser nor the ordinary build needs a
+The inverse lives in lean_reader.links. Neither the browser nor the ordinary build needs a
 network connection, a Lean process or the Literature Links Python package.
 """
 from hashlib import sha256
@@ -9,6 +9,8 @@ import json
 import re
 
 from . import line_range
+
+_SPACE = re.compile(r'[\t-\r \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+')
 
 
 def source_position(raw, url, excerpt, *, declaration=None):
@@ -105,7 +107,7 @@ class _Page(HTMLParser):
 
     def handle_data(self, data):
         if self.body and not self.skip:
-            chunk = re.sub(r'[\t-\r \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+', ' ', data)
+            chunk = _SPACE.sub(' ', data)
             self.text += chunk.lstrip(' ') if not self.text or self.text.endswith(' ') else chunk
 
     def handle_starttag(self, tag, attrs):
@@ -157,6 +159,21 @@ class _Page(HTMLParser):
                 self.claim = None
 
 
+def _gloss_start(item, index, code, phrase):
+    """Use the same default occurrence and UTF-16 offsets as reader.js."""
+    offsets = item.get('glossOffsets', {})
+    if isinstance(offsets, dict):
+        offset = offsets.get(str(index), offsets.get(index))
+    else:
+        offset = offsets[index] if index < len(offsets) else None
+    if offset is None:
+        return code.find(phrase)
+    encoded = code.encode('utf-16-le')
+    if type(offset) is not int or not 0 <= offset * 2 < len(encoded):
+        raise ValueError(f'Invalid gloss offset for {phrase!r}')
+    return len(encoded[:2 * offset].decode('utf-16-le'))
+
+
 def annotations(html, uri, topics, excerpts, *, positions=None, roots=None, parallel_sources=()):
     """Return the links in one UTF-8 HTML document, without modifying its markup.
 
@@ -194,19 +211,7 @@ def annotations(html, uri, topics, excerpts, *, positions=None, roots=None, para
                 raise ValueError(f"Unknown section {claim['key']}[{tab}]")
             url = item['sections'][tab][1]
             code = excerpts[url]
-            # reader.js uses indexOf unless the author chose a UTF-16 offset.
-            offsets = item.get('glossOffsets', {})
-            if isinstance(offsets, dict):
-                offset = offsets.get(str(index), offsets.get(index))
-            else:
-                offset = offsets[index] if index < len(offsets) else None
-            if offset is None:
-                start = code.find(phrase)
-            else:
-                encoded = code.encode('utf-16-le')
-                if type(offset) is not int or not 0 <= offset * 2 < len(encoded):
-                    raise ValueError(f'Invalid gloss offset in {url}')
-                start = len(encoded[:2 * offset].decode('utf-16-le'))
+            start = _gloss_start(item, index, code, phrase)
             add([a, b], url, phrase, start)
 
     for pairs, url in zip(page.pairs, parallel_sources, strict=True):

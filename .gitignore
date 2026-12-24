@@ -9,4 +9,5 @@ node_modules/
 /dist/
 *.egg-info/
 /example/reading.html
+/example/imported.html
 /example/literature-links.jsonl

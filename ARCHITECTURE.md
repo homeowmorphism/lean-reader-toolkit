@@ -36,9 +36,16 @@ A type preview and a destination answer different questions. SubVerso can tell u
 - [Locations.lean](lean_reader/Locations.lean) asks Lean for the module and declaration range of a supplied name. [locations.py](lean_reader/locations.py) matches this to the pinned Lean or Mathlib source. Authors can add reviewed destinations for other repositories and contextual spellings.
 - [browse.js](lean_reader/browse.js) uses these records for hover, keyboard focus, local definitions, Back and GitHub navigation. Local variables can lead to their binders. A plain source excerpt relies on the selections and mappings available to that project. Unknown names can remain plain. No language server runs in the reader.
 
-### 4. Publish static files
+### 4. Resolve Literature Links and publish the reader
 
-The same phrase selections also feed an optional [Literature Links export](GUIDE.md#export-literature-links). The [exporter](lean_reader/literature.py) reads the final HTML and follows each marked phrase to its section in the topic data. For **prime order** it combines the offset of the excerpt in the pinned Lean file with the UTF-8 length of everything before `p.Prime` in the excerpt. The JSONL file travels alongside the article. The browser never needs to fetch it.
+The [authoring code](lean_reader/literature.py) converts shorthand into [Literature Links](https://github.com/mathlib-initiative/literature-links) records. For **prime order**, the HTML end selects a quote. The Lean end selects bytes 1053 through 1059 of a specific revision of `CAT_native_realization.lean`. Those seven bytes spell `p.Prime`.
+
+The [reader compiler](lean_reader/links.py) accepts those records or [records written elsewhere](example/contributed.jsonl). It resolves the quote against the HTML text, checks the revision against local sources and converts byte positions to the character offsets used for highlighting. It never downloads a file named in a record.
+
+- In CFSG-story and the formatted sample, `compile_page` keeps the layout, discards the template’s destination values and binds every control from the records. A missing or ambiguous match stops the build.
+- For [plain HTML](GUIDE.md#read-literature-links), `render_article` makes the controls and reader topics directly. The author only supplies the document, the records and the relevant Lean sources.
+
+The build keeps the prose-to-source records separate from compiler output. SubVerso supplies type information for checked excerpts. Bibliographic credits, explanations and related tabs remain editorial choices. The public JSONL travels alongside the story. The browser never needs to fetch it.
 
 [The bundler](lean_reader/__init__.py) can put the data into a single HTML file or write separate assets. [reader.js](lean_reader/reader.js) opens the selected passage, verifies the visible text against the prepared excerpt and applies the saved highlighting. Reading works offline. GitHub links require a connection.
 
