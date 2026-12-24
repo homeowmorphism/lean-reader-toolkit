@@ -106,7 +106,8 @@ function updateReading(){
  launch.hidden=!canEdit||typeof live.open!=='function'
  launch.textContent=verified?'Edit in Live Lean':'Live example'
  launch.title=verified?'Edit these lines and their setup on live.lean-lang.org':'Try a separate exercise with Live Lean'
- receipt.textContent=verified?'✓ Checked · Lean '+leanVersion:'Source excerpt'
+ receipt.textContent=verified?'✓ Checked · Lean '+leanVersion:
+  url.startsWith('local:')?'Pasted Lean · Unchecked':'Source excerpt'
  statusRow.className=modified?'failed':verified?'verified':'excerpt'
  receipt.title=verified?'Recorded with Mathlib at the pinned revision. Live Lean uses its own release.':'No independent check available here.'
  if(modified){
@@ -205,8 +206,8 @@ function paint(code,item,at,draw){
  const matches=[]
  for(const [i,[t,,page=0]] of (item.gloss||[]).entries()){
   if(page!==at)continue
-  const start=code.indexOf(t)
-  if(start!==-1)matches.push({i,t,start})
+  const start=item.glossOffsets?.[i]??code.indexOf(t)
+  if(start>=0&&code.startsWith(t,start))matches.push({i,t,start})
  }
  if(at===0&&item.focus){
   const start=code.indexOf(item.focus)

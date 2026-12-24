@@ -1,5 +1,7 @@
 # Reading Lean alongside an article
 
+For plain-text authoring, download [write.html](write.html) and follow [the writer walkthrough](README.md#try-it-in-one-sentence).
+
 Open [demo.html](demo.html) locally. Select **prime order** or **five or more letters**. The Proof tab displays the exact lines checked with Lean. The Classification tab shows the corresponding clause of the larger theorem. Its source label indicates that this fragment has no separate Lean check.
 
 Use `?lean=KEY#SECTION` to open a reading directly. No remote editor starts on page load.
@@ -16,7 +18,7 @@ The modules work independently. The small example includes two illustrations and
 
 ## Build a reading
 
-Use Python 3.10 or later. [build.py](build.py) is a complete example that emits a single HTML file. It uses the Python standard library. For a site with a strict content security policy, write the return values of `bundle` and `stylesheet` into separate files and use a deferred script and a stylesheet link.
+Use Python 3.10 or later. [build.py](build.py) emits the standalone writer and the reading demo as separate HTML files. It uses the Python standard library. For a site with a strict content security policy, write the return values of `bundle` and `stylesheet` into separate files and use a deferred script and a stylesheet link.
 
 To build a small article using one definition from the demo, run the following from the toolkit directory. The resulting page needs neither a compiler nor an editor service.
 
@@ -48,6 +50,18 @@ Path("article.html").write_text(
 <script src="live/lean-live.js" defer></script>
 <lean-live>#eval 2 + 3</lean-live>
 ```
+
+## Use the full CFSG-story library
+
+The starter writer works by itself. To use the rest of the story’s passages, supply a trusted local build of [CFSG-story](https://github.com/homeowmorphism/CFSG-story) and choose an output path outside this repository.
+
+```sh
+python3 -B build.py --story-dist ../CFSG-story/dist --story-output ../CFSG-Writer.html
+```
+
+[The importer](writer/story.py) reads the JSON in `margin.js`, verifies the build’s file fingerprints for `source-index.js` and `lean-annotations.js`, then passes the recorded proof data through the same checks as the starter. Every excerpt keeps its original source. A source excerpt without an independent check stays labelled **Source excerpt**. In this edition, search for a title or a fragment of Lean, choose a passage and select the part to highlight.
+
+Keep the expanded writer and its exported articles private unless you can share all the included source material. They embed the story’s whole proof library and definition index. Drafts reference built-in passages by pinned URL. Reopen a draft in the edition that supplied those URLs.
 
 ## Definition links
 

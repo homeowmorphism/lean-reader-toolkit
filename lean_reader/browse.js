@@ -20,6 +20,12 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
   return {owner,lines:file.split('/').at(-1)+' · '+numbers}
  }
  function sourceLink(url){
+  link.hidden=url.startsWith('local:')
+  if(link.hidden){
+   link.removeAttribute('href')
+   link.removeAttribute('title')
+   return
+  }
   const {owner,lines}=info(url)
   link.href=url
   link.textContent=owner+' source ↗'
@@ -216,6 +222,8 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
  }
  function drawPassage(code,tokens){
   const {url}=currentPassage()
+  // A pasted excerpt has no compiler identities or upstream location.
+  if(url.startsWith('local:'))return (text,box)=>box.append(text)
   const [file,range]=url.split('#L')
   const line=i=>file+'#L'+(parseInt(range,10)+code.slice(0,i).split('\n').length-1)
   const runs=layout(code,tokens)

@@ -1,8 +1,9 @@
-"""Build a self-contained reader using two clauses from the CFSG project."""
+"""Build a standalone Lean writer and a two-proof reading demo."""
 from pathlib import Path
 import json
 import argparse
-from lean_reader.checks import CheckPlan
+from lean_reader.markup import icon
+from lean_reader.checks import CheckPlan, VERSION
 from lean_reader.notes import reviewed_gloss
 from lean_reader import live_script, bundle, mark_proofs, opener, panel, stylesheet
 
@@ -32,7 +33,13 @@ checks = CheckPlan(excerpts, {p['source']:p['context'] for p in proofs.values()}
 records = here/'example/checked.js'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--subverso',type=Path,help='Recheck the proofs with this SubVerso checkout')
+parser.add_argument('--story-dist', type=Path, help='Also import a local CFSG-story dist directory')
+parser.add_argument('--story-output', type=Path, help='Write the expanded writer outside this repository')
 args = parser.parse_args()
+if bool(args.story_dist) != bool(args.story_output):
+    parser.error('Use --story-dist and --story-output together')
+if args.story_output and args.story_output.resolve().is_relative_to(here.resolve()):
+    parser.error('Choose an output outside the toolkit to keep the story build separate')
 if args.subverso:
     checks.build(args.subverso, records)
 
@@ -52,6 +59,10 @@ second = passage('alternating', 'Five letters, sixty permutations', """<p>Swap 1
 script = bundle(topics, excerpts, index, checks=checks, annotations=records,
                 inline_annotations=True,
                 repositories={'lean4': 'Lean', 'mathlib4': 'Mathlib', 'CFSG': 'Axiom'})
+credits = f"""<!-- Source acknowledgments and Apache license
+{read('GUIDE.md').split('## Sources and permissions')[-1]}
+{read('Lean-license.txt')}
+-->"""
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -80,9 +91,60 @@ footer small{{display:block;font:.81rem/1.55 system-ui}}
 </main>{panel()}
 <script>{live_script()}</script>
 <script>{script}</script>
-<!-- Source acknowledgments and Apache license
-{read('GUIDE.md').split('## Sources and permissions')[-1]}
-{read('Lean-license.txt')}
--->
+{credits}
 </body></html>"""
 (here/'demo.html').write_text(page, encoding='utf-8')
+
+# The writer reuses the same reader, proof records, selected notes and source links.
+# Only the prose and its phrase selections are supplied by the person writing.
+bridge = """
+const articleData = JSON.parse(document.getElementById('article-data').textContent)
+Object.assign(folios, articleData.folios)
+Object.assign(extracts, articleData.extracts)
+function liveExample(){return null}
+"""
+article_css = """
+body{margin:0;color:#27241e;background:#fbf8f0;font:clamp(1.2rem,2vw,1.5rem)/1.65 Georgia,serif}
+main{padding:clamp(25px,7vw,90px) 0;width:min(88%,42rem);margin:auto;overflow-wrap:anywhere}
+h1{font:500 clamp(2.3rem,4.4vw,3.7rem)/1.1 Georgia,serif;letter-spacing:-.045em;margin:0 0 .55em}
+.article{white-space:pre-wrap}
+"""
+def write_editor(path, library, excerpts, index, checks, records, repos):
+    reader = bundle({}, excerpts, index, checks=checks, annotations=records,
+                    inline_annotations=True, example_provider=bridge, repositories=repos)
+    for entry in library:
+        entry['status'] = ('Checked · Lean ' + VERSION if entry['url'] in checks.contexts
+                           else 'Source excerpt')
+    resources = dict(
+        library=library, icon=icon, styles='<style>'+stylesheet()+article_css+'</style>',
+        reader=panel()+'<script>'+live_script()+'</script><script>'+reader+'</script>'+credits)
+    writer = (read('writer/template.html')
+              .replace('__CREDITS__', credits)
+              .replace('__STYLE__', read('writer/style.css'))
+              .replace('__CORE__', read('writer/core.js'))
+              .replace('__APP__', read('writer/app.js'))
+              .replace('__RESOURCES__', json.dumps(resources,ensure_ascii=False).replace('<',r'\u003c')))
+    path.write_text(writer, encoding='utf-8')
+
+
+sample = [dict(title=topics[key]['title'], url=p['source'], code=p['code'],
+               options=[dict(quote=q, note=t) for q,t,_ in topics[key]['gloss']])
+          for key,p in proofs.items()]
+write_editor(here/'write.html', sample, excerpts, index, checks, records,
+             {'lean4':'Lean', 'mathlib4':'Mathlib', 'CFSG':'Axiom'})
+
+if args.story_dist:
+    from writer.story import load_story
+    entries, texts, definitions, plan, annotations, repos = load_story(args.story_dist)
+    # Retain the two starter proofs and their selected notes when a source is shared.
+    library = []
+    for starter in sample:
+        original = entries.pop(starter['url'])
+        if original['code'] != starter['code']:
+            raise ValueError('The story and starter proof editions differ')
+        quotes = {opt['quote'] for opt in starter['options']}
+        extra = [o for o in original['options'] if o['quote'] not in quotes]
+        library.append(dict(starter, options=starter['options'] + extra))
+    library.extend(sorted(entries.values(), key=lambda e:e['title'].casefold()))
+    write_editor(args.story_output, library, texts, definitions, plan, annotations, repos)
+    print(f'Loaded {len(library)} passages including {len(plan.contexts)} checked proofs.')

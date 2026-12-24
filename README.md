@@ -1,10 +1,45 @@
 # Lean Reader Toolkit
 
-**[Open the two-proof demo](demo.html)** · [Build an article](GUIDE.md) · [Propose a note](NOTES.md) · [Embed Live Lean](live/README.md) · [CFSG-story](https://github.com/homeowmorphism/CFSG-story)
+Write an ordinary sentence. Select a few words and link them to an expression in a Lean proof. When someone clicks those words, the proof opens alongside the article with that expression highlighted.
 
-Why does a cyclic group need *prime* order to be simple? Click **prime order** in the demo. The reader opens [Axiom’s four-line proof](https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37) at `p.Prime`. Try **p ≠ 0 instead**. Lean still needs a proof that the number is prime. On a six-hour clock, the even positions show exactly what goes wrong.
+**[Get the writer](write.html)** · [Read the finished example](demo.html) · [Build with Python](GUIDE.md) · [CFSG-story](https://github.com/homeowmorphism/CFSG-story)
 
-This is the reader behind CFSG-story. The Python package turns an article, its cited Lean excerpts and an optional definition index into static HTML assets. It works independently of the story. Download [demo.html](demo.html) and open it locally to try the reader offline.
+## Try it in one sentence
+
+On GitHub, open [write.html](write.html), choose **Download raw file**, then open the saved file in your browser. It works offline. You can write and read without installing Python or Lean.
+
+> A cyclic group of **prime order** is **simple**.
+
+The sample already links **prime order** to `p.Prime`, the hypothesis in [Axiom’s proof](https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37). Add a second link.
+
+1. Select **simple** in the article.
+2. Choose **`IsSimpleGroup`** below the proof. Keep the suggested explanation, edit it or leave it blank.
+3. Click **Link phrase**, then **Preview**. Click **simple** and **prime order** in turn. The highlight moves between the conclusion and its hypothesis.
+
+Try **p ≠ 0 instead** in the reader. Lean now needs a proof that `p` is prime. Six illustrates why the distinction matters. Adding two repeatedly modulo six visits only 0, 2 and 4. Those three residues form a proper nontrivial subgroup. The group is abelian, so that subgroup is normal.
+
+## Write your own article
+
+Choose **New article** and type in plain text. Select a phrase, then choose a Lean passage. The starter file includes two checked proofs and four suggested explanations. You can also drag across any part of the code. Use **Linked phrases** to revise or remove a link.
+
+For your own code, select words in the article, choose **+ Paste Lean**, give the passage a name and paste the code. Choose **Add passage**, then select a smaller expression if you like. Click **Link phrase**. Pasted passages appear as **Unchecked**. They stay local and have no automatic definition links.
+
+| To do this | Use |
+| --- | --- |
+| Keep writing later | **Save draft** downloads a JSON file containing the text, saved links and all pasted passages. Reopen it with **Open draft** in the same edition of the writer. |
+| Give someone a readable page | **Download HTML** saves a self-contained article with its reader, the bundled proof library and the full text of each linked pasted passage. Unused pasted passages stay out of the article. |
+
+Save your draft before closing the tab. The writer has no account, autosave or publishing service. Only **Edit in Live Lean** sends a supported proof and its setup to the public editor. Changes there stay in that editor.
+
+## How it works
+
+**You decide what the words mean.** Lean checks the formal code in its recorded context. The author is responsible for the English claim, its explanation and the match between them. For instance, the proof also establishes finiteness. The word “simple” points specifically to `IsSimpleGroup`.
+
+1. **The writer records two selections.** [The editor](writer/app.js) saves the words and their position in the article, the source of the proof, the selected code and its position, and your optional explanation. Positions distinguish repeated expressions. [The draft code](writer/core.js) shifts links when you type before them. Rewriting a linked phrase removes that link so you can check the new wording.
+2. **The checked examples come from a separate build.** [The source file](example/proofs.json) records the exact lines and surrounding imports and namespace. [The checker](lean_reader/checks.py) runs Lean and [a SubVerso exporter](lean_reader/Read.lean) to capture names, types, positions and diagnostics. A normal build reuses [saved results](example/checked.js) and rejects changes to the code, setup, source identifier or toolchain pins. See [how to rerun Lean](GUIDE.md#check-a-proof-with-lean-and-subverso).
+3. **The reader follows a link.** Preview and export use the same HTML generator. Clicking a phrase opens the saved passage and highlights its selected range. For prepared proofs, [the reader](lean_reader/browse.js) uses compiler information and [a definition index](example/index.json) to show previews. A definition can open in the margin or at its declaration on GitHub. Unresolved names stay plain.
+
+The [four starter notes](example/notes.json) were written by an agent. [The selection file](example/selected.json) identifies the versions included in the starter. The [contribution guide](NOTES.md) explains how a person or agent can propose a change. Notes you write in your draft belong to that article.
 
 [![A phrase in the story alongside the corresponding hypothesis in Lean.](docs/images/sentence.jpg)](demo.html)
 
@@ -27,14 +62,20 @@ Screenshots show the original CFSG-story integration. The standalone demo has th
 
 ## Build and test
 
-Python 3.10+ is enough to build the included article with its saved annotations. Use Node 18+ to run the JavaScript tests.
+Python 3.10+ builds `write.html` and `demo.html` from the saved annotations. Use Node 18+ to run the JavaScript tests.
 
 ```sh
 python3 -B build.py
 python3 -B -m unittest
-node --test navigation.test.cjs permutations.test.cjs live/test.cjs
+node --test navigation.test.cjs permutations.test.cjs live/test.cjs writer/core.test.cjs
+```
+
+If you have a local [CFSG-story build](GUIDE.md#use-the-full-cfsg-story-library), you can also make a searchable writer with all its passages.
+
+```sh
+python3 -B build.py --story-dist ../CFSG-story/dist --story-output ../CFSG-Writer.html
 ```
 
 To import the reader from another project, install this directory in a virtual environment with `python3 -m pip install .`. See the [guide](GUIDE.md) for a minimal example and the optional Lean build. No Lean installation is needed by readers.
 
-The check mark covers the displayed Lean code in its recorded context. Explanations need editorial review. Opening an article does not contact a Lean server. Only send public examples to the public editor. See [sources and permissions](GUIDE.md#sources-and-permissions).
+The reader was developed for [CFSG-story](https://github.com/homeowmorphism/CFSG-story). See [sources and permissions](GUIDE.md#sources-and-permissions) before redistributing excerpts.
