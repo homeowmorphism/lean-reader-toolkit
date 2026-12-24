@@ -2,8 +2,7 @@
 from pathlib import Path
 import json
 import argparse
-from lean_reader.markup import icon
-from lean_reader.checks import CheckPlan, VERSION
+from lean_reader.checks import CheckPlan
 from lean_reader.notes import reviewed_gloss
 from lean_reader import live_script, bundle, mark_proofs, opener, panel, stylesheet
 
@@ -95,43 +94,14 @@ footer small{{display:block;font:.81rem/1.55 system-ui}}
 </body></html>"""
 (here/'demo.html').write_text(page, encoding='utf-8')
 
-# The writer reuses the same reader, proof records, selected notes and source links.
-# Only the prose and its phrase selections are supplied by the person writing.
-bridge = """
-const articleData = JSON.parse(document.getElementById('article-data').textContent)
-Object.assign(folios, articleData.folios)
-Object.assign(extracts, articleData.extracts)
-function liveExample(){return null}
-"""
-article_css = """
-body{margin:0;color:#27241e;background:#fbf8f0;font:clamp(1.2rem,2vw,1.5rem)/1.65 Georgia,serif}
-main{padding:clamp(25px,7vw,90px) 0;width:min(88%,42rem);margin:auto;overflow-wrap:anywhere}
-h1{font:500 clamp(2.3rem,4.4vw,3.7rem)/1.1 Georgia,serif;letter-spacing:-.045em;margin:0 0 .55em}
-.article{white-space:pre-wrap}
-"""
-def write_editor(path, library, excerpts, index, checks, records, repos):
-    reader = bundle({}, excerpts, index, checks=checks, annotations=records,
-                    inline_annotations=True, example_provider=bridge, repositories=repos)
-    for entry in library:
-        entry['status'] = ('Checked · Lean ' + VERSION if entry['url'] in checks.contexts
-                           else 'Source excerpt')
-    resources = dict(
-        library=library, icon=icon, styles='<style>'+stylesheet()+article_css+'</style>',
-        reader=panel()+'<script>'+live_script()+'</script><script>'+reader+'</script>'+credits)
-    writer = (read('writer/template.html')
-              .replace('__CREDITS__', credits)
-              .replace('__STYLE__', read('writer/style.css'))
-              .replace('__CORE__', read('writer/core.js'))
-              .replace('__APP__', read('writer/app.js'))
-              .replace('__RESOURCES__', json.dumps(resources,ensure_ascii=False).replace('<',r'\u003c')))
-    path.write_text(writer, encoding='utf-8')
+from writer import write_editor
 
-
-sample = [dict(title=topics[key]['title'], url=p['source'], code=p['code'],
+writer_options = dict(sample=read('example/seven.md'), credits=credits)
+sample = [dict(key=key, title=topics[key]['title'], url=p['source'], code=p['code'],
                options=[dict(quote=q, note=t) for q,t,_ in topics[key]['gloss']])
           for key,p in proofs.items()]
 write_editor(here/'write.html', sample, excerpts, index, checks, records,
-             {'lean4':'Lean', 'mathlib4':'Mathlib', 'CFSG':'Axiom'})
+             {'lean4':'Lean', 'mathlib4':'Mathlib', 'CFSG':'Axiom'}, **writer_options)
 
 if args.story_dist:
     from writer.story import load_story
@@ -146,5 +116,5 @@ if args.story_dist:
         extra = [o for o in original['options'] if o['quote'] not in quotes]
         library.append(dict(starter, options=starter['options'] + extra))
     library.extend(sorted(entries.values(), key=lambda e:e['title'].casefold()))
-    write_editor(args.story_output, library, texts, definitions, plan, annotations, repos)
+    write_editor(args.story_output, library, texts, definitions, plan, annotations, repos, **writer_options)
     print(f'Loaded {len(library)} passages including {len(plan.contexts)} checked proofs.')

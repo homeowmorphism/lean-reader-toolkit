@@ -1,6 +1,6 @@
 # Reading Lean alongside an article
 
-For plain-text authoring, download [write.html](write.html) and follow [the writer walkthrough](README.md#try-it-in-one-sentence).
+For Markdown authoring, download [write.html](write.html) and follow [the writer walkthrough](README.md#try-it-in-one-sentence).
 
 Open [demo.html](demo.html) locally. Select **prime order** or **five or more letters**. The Proof tab displays the exact lines checked with Lean. The Classification tab shows the corresponding clause of the larger theorem. Its source label indicates that this fragment has no separate Lean check.
 
@@ -15,6 +15,30 @@ Use `?lean=KEY#SECTION` to open a reading directly. No remote editor starts on p
 | [permutations.js](permutations.js) | Enumerates a small permutation group and computes conjugacy class sizes from generators in plain JavaScript. | One or more permutations of the same set |
 
 The modules work independently. The small example includes two illustrations and two passages from CFSG-story. Nothing here requires its web server or source tree.
+
+## Build a writer for your own project
+
+Use the source checkout for the editor. The Python wheel contains the reader. This small catalog uses a single Mathlib definition already included in the checkout.
+
+```python
+import json
+from pathlib import Path
+from writer import write_editor
+
+entry = json.loads(Path("source.json").read_text())["Nat.Prime"]
+url = entry["source"]
+library = [dict(key="prime", title="Prime numbers", url=url, code=entry["code"],
+                options=[dict(quote="Irreducible", note="The predicate used in the definition.")])]
+write_editor(Path("my-writer.html"), library, {url: entry["code"]})
+```
+
+Open `my-writer.html` and search for `prime`. You can also run `node writer/agent.cjs show prime --writer my-writer.html` and use `[prime](lean:prime#Irreducible)` in a draft. Pass that same writer to `check` and `render`.
+
+Supply each passage as a title, a stable lowercase key, a GitHub source URL pinned to a commit and line range, and the exact code. Keep a separate trusted mapping from URLs to excerpts. The builder checks the two copies agree. It does not fetch or authenticate the original. The optional `options` field holds suggested quotes and explanations. Pasted code and user-supplied status strings cannot confer a Lean check.
+
+For prepared proofs, pass the optional definition `index`, a `checks` plan and matching SubVerso `records`. [The starter build](build.py) illustrates this. The optional `sample` is Markdown that opens when the URL ends in `#example`. Only bundle trusted inputs. Credits, the reader and all excerpts travel with an annotated article.
+
+For JavaScript integrations, `require('./writer/author.js').toolkit(resources)` exposes `search`, `describe`, `read`, `insert`, `inspect`, `save`, `report` and `render`. The [CLI](writer/agent.cjs) loads resources from the bundled HTML. The [tests](writer/author.test.cjs) illustrate selecting a repeated expression and preserving a note.
 
 ## Build a reading
 
@@ -102,7 +126,7 @@ In a browser, include permutations.js as an ordinary script and call `permutatio
 ```sh
 python3 -B build.py
 python3 -B -m unittest
-node --test navigation.test.cjs permutations.test.cjs live/test.cjs
+node --test navigation.test.cjs permutations.test.cjs live/test.cjs writer/*.test.cjs
 ```
 
 Use Node 18+ for the JavaScript tests. With Lean 4.36.0, run `lean Example.lean` and `lean Alternating.lean`. They print the walks on seven and six ticks and the images of the five letters. Neither calculation requires Mathlib. The hosted editor uses the version installed on its server.

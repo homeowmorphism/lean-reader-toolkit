@@ -68,7 +68,7 @@ const WriterCore = (() => {
   function include(p,key){
    const title=p.title.toLowerCase()
    const code=p.code.toLowerCase()
-   const score=!term||title===term?0:title.startsWith(term)?1:title.includes(term)?2:
+   const score=!term||title===term||p.key===term?0:title.startsWith(term)?1:title.includes(term)?2:
       code.startsWith(term)||['def ','theorem ','abbrev ','class ','structure ','inductive '].some(
        keyword=>code.includes(keyword+term))?3:code.includes(term)?4:-1
    if(score>=0)matches.push({title:p.title,key,score})
@@ -77,9 +77,12 @@ const WriterCore = (() => {
   snippets.forEach((p,i)=>include(p,'local:'+i))
   return matches.sort((a,b)=>a.score-b.score)
  }
- function article(draft,resources){
+ function article(draft,resources,render){
   const {text,title,links,snippets}=validate(draft,resources.library)
   const folios={},extracts={}
+  const claim=(i,inner)=>
+   '<span class="claim" role="button" tabindex="0" aria-controls="lean-margin" aria-expanded="false" title="View in Lean" data-lean="phrase-'+i+'">'+
+   '<span class="ink-link" data-word="0">'+inner+'&#8288;'+resources.icon+'</span><span class="assist"> View in Lean</span></span>'
   let html='',last=0
   for(const [i,link] of links.entries()){
    const {source,start,words,quote,offset,note}=link
@@ -88,17 +91,17 @@ const WriterCore = (() => {
    if(source.startsWith('local:'))extracts[source]=proof.code
    folios[key]={title:proof.title,sections:[['Proof',source]],defaultWord:0,hint:note,
       gloss:[[quote,note]],glossOffsets:[offset]}
-   html+=escape(text.slice(last,start))+
-    '<span class="claim" role="button" tabindex="0" aria-controls="lean-margin" aria-expanded="false" title="View in Lean" data-lean="'+key+'">'+
-    '<span class="ink-link" data-word="0">'+escape(words)+'&#8288;'+resources.icon+'</span><span class="assist"> View in Lean</span></span>'
+   if(!render)html+=escape(text.slice(last,start))+claim(i,escape(words))
    last=rangeEnd(link)
   }
-  html+=escape(text.slice(last))
+  if(render)html=render(claim)
+  else html+=escape(text.slice(last))
   const heading=escape(title.trim()||'Untitled')
-  const body='<main><h1>'+heading+'</h1><div class="article">'+html+'</div></main>'
+  const body='<main><h1>'+heading+'</h1><div class="article'+(render?' typeset':'')+'">'+html+'</div></main>'
   const head='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+heading+'</title>'
   const data='<script type="application/json" id="article-data">'+json({folios,extracts})+'<\/script>'
-  return head+resources.styles+'<body>'+body+(links.length?data+resources.reader:'')+'</body></html>'
+  const math=render&&html.includes('class="katex')?resources.mathStyle||'':''
+  return head+resources.styles+math+'<body>'+body+(links.length?data+resources.reader:'')+'</body></html>'
  }
  return {find,validate,attach,revise,article,rank,rangeEnd}
 })()

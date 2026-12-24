@@ -1,0 +1,16 @@
+.article.typeset{white-space:normal}
+.typeset p{margin:0 0 1em}
+.typeset h1,.typeset h2,.typeset h3,.typeset h4,.typeset h5,.typeset h6{margin:1.35em 0 .45em;line-height:1.16;font-weight:550;letter-spacing:-.03em}
+.typeset h1{font-size:1.8em}
+.typeset h2{font-size:1.5em}
+.typeset h3{font-size:1.25em}
+.typeset blockquote{margin:1.3em 0;padding-left:1em;border-left:3px solid #b29f81;color:#635443}
+.typeset code{font:.82em/1.5 ui-monospace,Menlo,monospace;background:#edeae1;border-radius:.2em;padding:.1em .25em}
+.typeset pre{padding:.8em;background:#edeae1;overflow:auto}
+.typeset pre code{padding:0}
+.typeset a{color:#124f71;text-underline-offset:.15em}
+.typeset li p{margin:.15em 0}
+.typeset hr{border:0;border-top:1px solid #aaa08c;margin:1.5em 0}
+.typeset .katex{font-size:1.08em}
+.typeset .katex-display{overflow:auto hidden;padding:.3em 0}
+.typeset .katex-display>.katex{text-align:center;min-width:max-content}

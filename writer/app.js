@@ -1,19 +1,26 @@
 ;(()=>{
 'use strict'
 const $=id=>document.getElementById(id)
-const {find,validate,attach,revise,article,rangeEnd,rank}=WriterCore
+const {find}=WriterCore
+const md=WriterMarkdown
 const resources=JSON.parse($('resources').textContent),library=resources.library
+const author=LeanAuthor.toolkit(resources)
 const search=$('search')
 const prose=$('prose'),title=$('title'),source=$('source'),note=$('note')
-const blank=()=>({format:1,title:'',text:'',snippets:[],links:[]})
+const blank=md.blank
+const fonts=document.createElement('style')
+fonts.textContent=resources.mathStyle.slice(7,-8)
+document.head.append(fonts)
+const issue=message=>{$('issue').hidden=!message;$('issue').textContent=message||''}
+let links=[]
 let draft=blank(),passageId=null
-let range=null,term=null,editing=null,before=null,dirty=false,viewing=false
+let range=null,term=null,editing=null,dirty=false,viewing=false
 const feedback=msg=>{$('feedback').textContent=msg}
 const proof=()=>find(library,draft.snippets,passageId)
 function fit(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'}
 function layout(){
  if(viewing)document.body.style.setProperty('--bar',document.querySelector('header').offsetHeight+'px')
- else {fit(title);fit(prose)}
+ else {fit(title);editor.refresh()}
 }
 window.addEventListener('resize',layout)
 function mark(text,active=false){
@@ -26,30 +33,20 @@ function button(txt,fn){
  b.type='button';b.textContent=txt;b.onclick=fn
  return b
 }
-function drawProse(){
- const layer=$('underlay')
- layer.replaceChildren()
- let from=0
- for(const item of draft.links){
-  layer.append(draft.text.slice(from,item.start),mark(item.words,item===editing))
-  from=rangeEnd(item)
- }
- layer.append(draft.text.slice(from))
-}
 function drawLinks(){
- drawProse()
  const list=$('linked')
  list.replaceChildren()
- $('links').hidden=!draft.links.length
- for(const l of draft.links){
+ $('links').hidden=!links.length
+ for(const l of links){
   const row=document.createElement('div');row.className='linkrow'
   const edit=button(l.words,()=>editLink(l)),code=document.createElement('code')
-  code.textContent=l.quote
+  code.textContent=l.error?'Relink':l.quote
+  if(l.error)row.classList.add('bad-link')
   edit.append(' → ',code)
   edit.title='Edit this link'
   const remove=button('Unlink',()=>{
-   draft.links=draft.links.filter(link=>link!==l)
-   dirty=true;clearSelection();drawLinks();feedback('Link removed. Your sentence is unchanged.')
+   editor.replace(l.from,l.to,l.words)
+   clearSelection();feedback('Link removed. Your sentence is unchanged.')
   })
   remove.setAttribute('aria-label','Unlink '+l.words)
   row.append(edit,remove);list.append(row)
@@ -110,12 +107,13 @@ function setPassage(id){
  feedback('');drawCode();update()
 }
 function clearSelection(){
- range=editing=null;setPassage(null);drawProse()
+ range=editing=null;setPassage(null)
 }
 function editLink(l){
  editing=l;range={start:l.start,words:l.words}
- setPassage(l.source);term={offset:l.offset,quote:l.quote};note.value=l.note
- feedback('');drawProse();drawCode();update()
+ setPassage(l.source||null)
+ if(!l.error){term={offset:l.offset,quote:l.quote};note.value=l.note}
+ feedback('');drawCode();update()
  if(matchMedia('(max-width:850px)').matches)$('annotate').scrollIntoView({block:'start'})
 }
 function choose(offset,quote){
@@ -125,18 +123,19 @@ function choose(offset,quote){
  note.value=saved?.note||''
  feedback('');drawCode();update()
 }
-function selection(){
- const raw=prose.value.slice(prose.selectionStart,prose.selectionEnd),words=raw.trim()
+function selection(from,to){
+ const raw=draft.text.slice(from,to),words=raw.trim()
  if(!words)return
- const start=prose.selectionStart+raw.indexOf(words)
+ const start=from+raw.indexOf(words)
  if(range?.start===start&&range.words===words)return
  if(words.includes('\n')){clearSelection();feedback('Select a phrase within one paragraph.');return}
- const existing=draft.links.find(l=>l.words===words&&l.start===start)
+ const existing=links.find(l=>(l.words===words&&l.start===start)||(l.from===from&&l.to===to))
  if(existing){editLink(existing);return}
+ if(links.some(l=>l.from<to&&l.to>from)){clearSelection();feedback('Select one phrase outside the existing links.');return}
  if(editing)setPassage(null)
  else if(range){term=null;note.value=''}
  editing=null;range={start,words}
- drawProse();drawCode();feedback('');update()
+ drawCode();feedback('');update()
 }
 function codeSelection(){
  const sel=getSelection()
@@ -147,29 +146,40 @@ function codeSelection(){
  const at=prefix.toString().length+r.toString().indexOf(quote)
  if(proof().code.startsWith(quote,at))choose(at,quote)
 }
-prose.addEventListener('select',selection)
-prose.addEventListener('pointerup',selection)
-prose.addEventListener('keyup',selection)
 source.addEventListener('mouseup',codeSelection)
 source.addEventListener('keyup',codeSelection)
 source.addEventListener('touchend',()=>requestAnimationFrame(codeSelection))
-prose.addEventListener('beforeinput',e=>{before=[prose.selectionStart,prose.selectionEnd,e.inputType]})
-prose.oninput=()=>{
- const old=draft.links.length
- draft.links=revise(draft.text,prose.value,draft.links,before)
- draft.text=prose.value;before=null;dirty=true
+function changed(text,tree){
+ draft.text=text;dirty=true
  if(range||editing)clearSelection()
- drawLinks();fit(prose);update()
- if(draft.links.length<old)feedback('Editing a linked phrase removed its link. Select the new wording to reconnect it.')
+ const prev=links
+ links=author.inspect(draft,tree)
+ if(links.length||prev.length)drawLinks()
+ issue(links.find(l=>l.error)?.error)
+}
+const editor=createArticleEditor(prose,changed,selection,pos=>{
+ const item=links.find(l=>pos>=l.start&&pos<=l.end)
+ if(item)editLink(item)
+})
+function rawMode(show){
+ $('raw').setAttribute('aria-pressed',String(show))
+ $('raw').title=show?'Return to formatted writing':'Show Markdown source'
+ $('raw').textContent=show?'Write':'Markdown'
+ prose.classList.toggle('raw',show);editor.source(show)
+}
+$('raw').onclick=()=>rawMode(!prose.classList.contains('raw'))
+for(const button of document.querySelectorAll('[data-format]')){
+ button.onmousedown=e=>e.preventDefault()
+ button.onclick=()=>editor.format(button.dataset.format)
 }
 title.oninput=()=>{draft.title=title.value;dirty=true;fit(title)}
 search.oninput=()=>{
  const filter=search.value.trim(),results=$('results')
  results.replaceChildren();feedback('')
  if(!filter)return
- const matches=rank(library,draft.snippets,filter)
+ const matches=author.search(filter,draft.snippets)
  if(!matches.length){feedback('No matches. Try another name or paste Lean.');return}
- for(const {key,title} of matches){
+ for(const {source:key,title} of matches){
   results.append(button(title,()=>{
    setPassage(key)
    source.focus({preventScroll:true})
@@ -184,17 +194,18 @@ $('jump').onclick=()=>{
 }
 $('attach').onclick=()=>{
  if(!range||!term||!proof())return
+ const words=range.words
  const text=note.value.trim()
  const saved=proof().options?.find(o=>o.quote===term.quote)?.note
  const credit=saved?.match(/ — .+? \(agent\)$/)?.[0]
  const explanation=credit&&text!==saved&&text.endsWith(credit)?text.slice(0,-credit.length):text
- const link={...range,...term,source:passageId,note:explanation}
  try{
-  const links=attach(draft.links,link,editing)
-  validate({...draft,links},library)
-  draft.links=links;dirty=true;clearSelection();drawLinks()
-  feedback('Linked “'+link.words+'”. Choose Preview to try it.')
- }catch(e){feedback(e.message)}
+  const change=author.insert(draft,range,term,passageId,explanation,editing)
+  draft.refs=change.refs
+  editor.replace(change.from,change.to,change.insert)
+ }catch(e){feedback(e.message);return}
+ clearSelection()
+ feedback('Linked “'+words+'”.')
 }
 $('cancel').onclick=clearSelection
 $('paste').onclick=()=>{$('pasted').showModal();$('passage').focus()}
@@ -217,34 +228,51 @@ function download(name,body,type){
  setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
 function load(data){
- draft=validate(data,library);prose.value=draft.text;title.value=draft.title
+ draft=data;title.value=draft.title;issue('')
+ if(prose.classList.contains('raw'))rawMode(false)
+ editor.load(draft.text);links=author.inspect(draft,editor.tree())
  clearSelection();drawLinks();layout();dirty=false
 }
 function discard(){return !dirty||confirm('Discard unsaved changes to the current draft?')}
 $('save').onclick=()=>{
- download('lean-draft.json',JSON.stringify(draft,null,2),'application/json')
- dirty=false;feedback('Draft saved. Use Open draft to continue writing.')
+ try{
+  download('article.md',author.save(draft),'text/markdown;charset=utf-8')
+  dirty=false;issue('');feedback('Markdown draft saved.')
+ }catch(e){issue(e.message)}
 }
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
  const file=e.target.files[0];e.target.value=''
  if(!file)return
- try{const next=validate(JSON.parse(await file.text()),library);if(discard())load(next)}
- catch{feedback('Cannot open that draft. Check the file and proof versions.')}
+ try{const next=author.read(await file.text(),/\.json$/i.test(file.name));if(discard())load(next)}
+ catch(e){issue(e.message)}
 }
 $('clear').onclick=()=>{
  if(discard()){load(blank());title.focus()}
 }
-$('export').onclick=()=>download('article.html',article(draft,resources),'text/html;charset=utf-8')
+$('export').onclick=()=>{
+ try{download('article.html',author.render(draft),'text/html;charset=utf-8');issue('')}
+ catch(e){issue(e.message)}
+}
 $('preview').onclick=()=>{
+ if(!viewing){
+  try{$('reading').srcdoc=author.render(draft);issue('')}
+  catch(e){issue(e.message);return}
+ }
  viewing=!viewing
+ document.body.classList.toggle('previewing',viewing)
  $('editor').hidden=viewing;$('reading').hidden=!viewing
  $('open').hidden=$('save').hidden=viewing
  $('preview').textContent=viewing?'Back to writing':'Preview'
- if(viewing){$('reading').srcdoc=article(draft,resources);window.scrollTo(0,0)}
+ if(viewing)window.scrollTo(0,0)
  else $('reading').removeAttribute('srcdoc')
  layout()
 }
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}})
-load(draft)
+const demo=resources.sample&&(document.body.hasAttribute('data-example')||location.hash==='#example')
+load(demo?author.read(resources.sample):draft)
+if(demo){
+ $('preview').click()
+ $('preview').textContent='Edit this example'
+}
 })()

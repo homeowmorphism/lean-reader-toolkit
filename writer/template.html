@@ -10,8 +10,8 @@
 <header>
   <h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true"><path d="M3 29 21 11M7 25l1-8L23 2l7 7-15 15zM18 7l7 7M5 27l-2 2m7-2h19"/><circle cx="13" cy="19" r="1.5"/></svg>Lean Reader <i>Writer</i></h1>
   <nav aria-label="Article controls">
-    <button id="open">Open draft</button><input hidden id="file" type="file" accept=".json,application/json">
-    <button id="save">Save draft</button>
+    <button id="open">Open draft</button><input hidden id="file" type="file" accept=".md,.markdown,.json,text/markdown,application/json">
+    <button id="save" title="Save Markdown with Lean references">Save draft</button>
     <button class="outline" id="preview">Preview</button>
     <button class="primary" id="export">Download HTML</button>
   </nav>
@@ -21,11 +21,16 @@
     <div class="section-top"><h2>Your article</h2><button id="clear">New article</button></div>
     <label for="title" class="sr">Title</label>
     <textarea id="title" rows="1" placeholder="Untitled" spellcheck="true"></textarea>
-    <label for="prose" class="sr">Article text</label>
-    <div class="paper">
-      <div id="underlay" aria-hidden="true"></div>
-      <textarea id="prose" rows="5" spellcheck="true" placeholder="Write here. Select a phrase to link it to Lean."></textarea>
+    <div id="format-bar" role="toolbar" aria-label="Formatting">
+      <button data-format="heading" aria-label="Heading" title="Heading · ##">H</button>
+      <button data-format="strong" aria-label="Bold" title="Bold · ⌘/Ctrl B"><b>B</b></button>
+      <button data-format="emphasis" aria-label="Italic" title="Italic · ⌘/Ctrl I"><i>I</i></button>
+      <button data-format="list" aria-label="List" title="List"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 5h11M6 10h11M6 15h11M2 5h1M2 10h1M2 15h1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+      <button data-format="math" aria-label="LaTeX equation" title="LaTeX · $x$ or $$x$$"><i>x</i><sup>2</sup></button>
+      <button id="raw" aria-pressed="false" title="Show Markdown source">Markdown</button>
     </div>
+    <div id="prose"></div>
+    <p id="issue" role="alert" hidden></p>
     <button id="jump" hidden>Link to Lean ↓</button>
     <section id="links" hidden class="links" aria-label="Linked phrases">
       <h2>Linked phrases</h2>

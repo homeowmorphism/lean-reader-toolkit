@@ -114,5 +114,5 @@ test('the writer starts without a passage and opens code only by explicit choice
  assert.match(html, /id="passage-view" hidden/)
  assert.match(html, /id="explanation" hidden/)
  assert.match(html, /id="results"><\/div>/)
- assert.doesNotMatch(html, /Why seven\?/)
+ assert.doesNotMatch(html, /<body data-example/)
 })
