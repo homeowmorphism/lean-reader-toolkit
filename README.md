@@ -8,21 +8,22 @@ Write an ordinary sentence. Select a few words and link them to an expression in
 
 On GitHub, open [write.html](write.html), choose **Download raw file**, then open the saved file in your browser. It works offline. You can write and read without installing Python or Lean.
 
+The writer opens on a blank page. Type this sentence.
+
 > A cyclic group of **prime order** is **simple**.
 
-The sample already links **prime order** to `p.Prime`, the hypothesis in [Axiom’s proof](https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37). Add a second link.
-
-1. Select **simple** in the article.
-2. Choose **`IsSimpleGroup`** below the proof. Keep the suggested explanation, edit it or leave it blank.
-3. Click **Link phrase**, then **Preview**. Click **simple** and **prime order** in turn. The highlight moves between the conclusion and its hypothesis.
+1. Select **prime order** in the sentence. Search for `cyclic` and click **Cyclic groups of prime order**.
+2. Choose `p.Prime` in [Axiom’s proof](https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37). Keep the suggested explanation, edit it or leave it blank. Click **Link phrase**.
+3. Select **simple** and use the same search to link it to `IsSimpleGroup`.
+4. Click **Preview** and try both links. The highlight moves between the hypothesis and the conclusion.
 
 Try **p ≠ 0 instead** in the reader. Lean now needs a proof that `p` is prime. Six illustrates why the distinction matters. Adding two repeatedly modulo six visits only 0, 2 and 4. Those three residues form a proper nontrivial subgroup. The group is abelian, so that subgroup is normal.
 
 ## Write your own article
 
-Choose **New article** and type in plain text. Select a phrase, then choose a Lean passage. The starter file includes two checked proofs and four suggested explanations. You can also drag across any part of the code. Use **Linked phrases** to revise or remove a link.
+Select a phrase and search by title or Lean code. Click a result to open it. The starter file includes two checked proofs and four suggested explanations. You can also drag across any part of the code. Use **Linked phrases** to revise or remove a link.
 
-For your own code, select words in the article, choose **+ Paste Lean**, give the passage a name and paste the code. Choose **Add passage**, then select a smaller expression if you like. Click **Link phrase**. Pasted passages appear as **Unchecked**. They stay local and have no automatic definition links.
+For your own code, select words in the article, choose **Paste Lean** and paste the code. A name is optional. Choose **Add passage**, then select a smaller expression if you like. Click **Link phrase**. Pasted passages appear as **Unchecked**. They stay local and have no automatic definition links.
 
 | To do this | Use |
 | --- | --- |

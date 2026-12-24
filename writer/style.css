@@ -3,8 +3,8 @@
 [hidden]{display:none!important}
 body,h1,h2,h3,p,pre{margin:0}
 body{min-height:100vh}
-button,textarea,input,select{font:inherit;color:inherit}
-button,select{cursor:pointer}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
 button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 11px;border:1px solid transparent;background:none;color:var(--blue);border-radius:4px;font:600 .88rem/1.3 var(--sans)}
 button:not(:disabled):hover{background:#e1ebed}
 button:disabled{cursor:default;opacity:.5}
@@ -26,7 +26,7 @@ h2,label{font:650 .8rem/1.5 var(--sans)}
 h2{text-transform:uppercase;letter-spacing:.15em;color:var(--rust);font-size:.74rem}
 .section-top{justify-content:space-between;margin-bottom:12px;min-height:40px}
 .section-top button{margin-right:-9px}
-textarea,input,select{background:#fffdf8;width:100%;resize:vertical;border:1px solid #bdb5a8;border-radius:4px;padding:9px 12px;display:block}
+textarea,input{background:#fffdf8;width:100%;resize:vertical;border:1px solid #bdb5a8;border-radius:4px;padding:9px 12px;display:block}
 #title,#prose,#underlay{border:none;background:transparent;padding:0;resize:none;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap;display:block;width:100%;color:var(--ink)}
 #title{font:500 clamp(2.25rem,3.7vw,3.5rem)/1.12 var(--roman);letter-spacing:-.045em;margin:9px 0 22px}
 .paper{position:relative}
@@ -41,18 +41,21 @@ mark.current{background:#f3dba6;box-shadow:inset 0 -2px #9b6225}
 #linked{margin:10px 0 20px}
 .linkrow{justify-content:space-between;border-bottom:1px solid #ddd6c8;padding:5px 0;gap:6px}
 .linkrow button:first-child{padding-left:0;font:1.03rem/1.5 var(--roman);gap:12px;justify-content:flex-start;text-align:left;flex-wrap:wrap;overflow-wrap:anywhere;min-width:0}
-.linkrow code,.pair code{font-size:.94rem;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.linkrow code{font-size:.94rem;overflow-wrap:anywhere;min-width:0;max-width:100%}
 .linkrow button+button{font-size:.8rem;color:var(--quiet)}
-#instruction,dialog p,#linked p{font:1.04rem/1.48 var(--roman);color:var(--quiet)}
-#instruction{min-height:2.95em}
-.pair{display:flex;gap:11px;align-items:center;color:var(--blue);font:1.1rem/1.35 var(--roman);margin:12px 0}
-.pair span:first-child,.pair code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:47%}
-#search{font-size:.9rem;margin-bottom:6px}
-.linkhead{display:flex;justify-content:space-between;align-items:center}
+#instruction,dialog p{font:1.04rem/1.48 var(--roman);color:var(--quiet)}
+#search{font-size:1rem}
+#results{max-height:38dvh;overflow-y:auto}
+#results button{display:block;width:100%;text-align:left;padding:10px 4px;border-radius:0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+#words{color:var(--blue);font:italic 1.16rem/1.4 var(--roman);margin:0 0 14px;overflow-wrap:anywhere;max-height:5.6em;overflow:auto}
+#proof-title{font:500 1.2rem/1.3 var(--roman);display:block;overflow-wrap:anywhere}
+#status{margin-left:0}
+#instruction:not(:empty){margin-top:10px}
+#change{margin-left:10px}
+#actions:has(#attach[hidden]) button{padding-left:0}
 #jump{display:none}
 label{display:block;color:#554d40;margin:17px 0 6px}
 small{font-weight:400;color:var(--quiet);margin-left:4px;font-size:.8rem}
-select{font-size:.95rem;padding-right:25px}
 .codebox{margin-top:10px;background:#edf1f1;border-radius:4px;overflow:hidden}
 code,pre,#snippet{font: .86rem/1.65 ui-monospace,Menlo,monospace}
 pre{color:#15354a;white-space:pre-wrap;overflow-wrap:anywhere;max-height:290px;overflow-y:auto;padding:15px;tab-size:2}
@@ -76,7 +79,7 @@ h3{font:1.75rem var(--roman);margin-bottom:12px}
  .page{padding:0}aside{border:none;border-top:3px double var(--rule);padding:10px 0 0}
  h1{font-size:1.25rem}h1 i{font-size:1rem}
  nav{gap:4px}nav button,nav button.outline,nav button.primary{padding:6px 7px;font-size:.8rem}
- #instruction{min-height:0}#title{font-size:2.15rem;margin:4px 0 12px}
+ #title{font-size:2.15rem;margin:4px 0 12px}
  #prose,#underlay{min-height:5.5em;font-size:1.15rem}
  .links{padding-top:13px;margin-top:15px}#linked{margin:4px 0 12px}
  .section-top{margin-bottom:6px}header{padding-block:10px}

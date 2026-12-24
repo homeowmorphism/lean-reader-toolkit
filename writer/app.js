@@ -4,15 +4,12 @@ const $=id=>document.getElementById(id)
 const {find,validate,attach,revise,article,rangeEnd,rank}=WriterCore
 const resources=JSON.parse($('resources').textContent),library=resources.library
 const search=$('search')
-const prose=$('prose'),title=$('title'),source=$('source'),proofs=$('proofs'),note=$('note')
-const sample='On a clock with six ticks, jumps of two visit only half the positions. On a clock with seven, the same jumps visit every tick.\n\nA cyclic group of prime order is simple.'
-const first=library[0],prime=first.options[0]
-let draft={format:1,title:'Why seven?',text:sample,snippets:[],links:[
- {start:sample.indexOf('prime order'),words:'prime order',source:first.url,
-  quote:prime.quote,offset:first.code.indexOf(prime.quote),note:prime.note}]}
+const prose=$('prose'),title=$('title'),source=$('source'),note=$('note')
+const blank=()=>({format:1,title:'',text:'',snippets:[],links:[]})
+let draft=blank(),passageId=null
 let range=null,term=null,editing=null,before=null,dirty=false,viewing=false
 const feedback=msg=>{$('feedback').textContent=msg}
-const proof=()=>find(library,draft.snippets,proofs.value)
+const proof=()=>find(library,draft.snippets,passageId)
 function fit(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'}
 function layout(){
  if(viewing)document.body.style.setProperty('--bar',document.querySelector('header').offsetHeight+'px')
@@ -43,11 +40,7 @@ function drawLinks(){
  drawProse()
  const list=$('linked')
  list.replaceChildren()
- if(!draft.links.length){
-  const p=document.createElement('p')
-  p.textContent='Select a phrase in your article to add a link.'
-  list.append(p)
- }
+ $('links').hidden=!draft.links.length
  for(const l of draft.links){
   const row=document.createElement('div');row.className='linkrow'
   const edit=button(l.words,()=>editLink(l)),code=document.createElement('code')
@@ -64,7 +57,10 @@ function drawLinks(){
 }
 function drawCode(){
  const p=proof(),options=p?.options||[]
- $('status').textContent=p?(p.status||'Unchecked'):'No results'
+ $('lookup').hidden=!!p
+ $('passage-view').hidden=!p
+ $('proof-title').textContent=p?.title||''
+ $('status').textContent=p?(p.status||'Unchecked'):''
  if(!p){source.textContent='';$('choices').replaceChildren();return}
  const parts=term?[{...term,active:true}]:[]
  for(const o of options){
@@ -96,29 +92,29 @@ function drawCode(){
  }
 }
 function update(){
- $('words').textContent=range?.words||'Select article text'
- $('expression').textContent=term?.quote||'Select Lean code'
- $('pair').hidden=!range&&!term
+ const ready=!!(range&&term&&passageId)
+ $('words').hidden=!range
+ $('words').textContent=range?'“'+range.words+'”':''
  $('jump').hidden=!range
- $('attach').disabled=!(range&&term&&proof())
+ $('attach').hidden=!ready
  $('attach').textContent=editing?'Update link':'Link phrase'
- $('cancel').hidden=!range&&!term
- $('instruction').textContent=!proof()?'Try a shorter search, or clear the search to see all passages.':!range
-  ?(proofs.value===first.url&&draft.text===sample&&draft.links.length===1&&draft.links[0].words==='prime order'
-    ?'Select “simple” in the article, then choose IsSimpleGroup below.'
-    :'Select words in your article, then select the matching part of the Lean code.')
-  :!term?(proof()?.options?.length?'Choose a suggested expression or select text directly in the proof.'
-    :'Select part of the code or use the whole passage.')
-  :editing?'Change the explanation or choose a different expression, then update the link.'
-  :'Check the match, then link the phrase.'
+ $('explanation').hidden=!ready
+ $('actions').hidden=!range&&!passageId
+ $('instruction').textContent=!range?'Select a phrase in your article.':
+  !term?'Select the matching expression in the code.':''
+}
+function setPassage(id){
+ passageId=id
+ term=null;note.value='';source.scrollTop=0
+ search.value='';$('results').replaceChildren()
+ feedback('');drawCode();update()
 }
 function clearSelection(){
- range=term=editing=null;note.value='';feedback('')
- drawProse();drawCode();update()
+ range=editing=null;setPassage(null);drawProse()
 }
 function editLink(l){
  editing=l;range={start:l.start,words:l.words}
- populate(l.source);term={offset:l.offset,quote:l.quote};note.value=l.note
+ setPassage(l.source);term={offset:l.offset,quote:l.quote};note.value=l.note
  feedback('');drawProse();drawCode();update()
  if(matchMedia('(max-width:850px)').matches)$('annotate').scrollIntoView({block:'start'})
 }
@@ -137,7 +133,8 @@ function selection(){
  if(words.includes('\n')){clearSelection();feedback('Select a phrase within one paragraph.');return}
  const existing=draft.links.find(l=>l.words===words&&l.start===start)
  if(existing){editLink(existing);return}
- if(range){term=null;note.value=''}
+ if(editing)setPassage(null)
+ else if(range){term=null;note.value=''}
  editing=null;range={start,words}
  drawProse();drawCode();feedback('');update()
 }
@@ -166,28 +163,32 @@ prose.oninput=()=>{
  if(draft.links.length<old)feedback('Editing a linked phrase removed its link. Select the new wording to reconnect it.')
 }
 title.oninput=()=>{draft.title=title.value;dirty=true;fit(title)}
-function populate(id,filter=''){
- search.hidden=library.length+draft.snippets.length<8
- search.value=filter
- const matches=rank(library,draft.snippets,filter)
- proofs.replaceChildren(...matches.map(({title,key})=>new Option(title,key)))
- proofs.disabled=!proofs.length
- if(id&&Array.from(proofs.options).some(o=>o.value===id))proofs.value=id
-}
 search.oninput=()=>{
- const id=proofs.value
- populate(null,search.value)
- if(proofs.value!==id)proofs.onchange()
+ const filter=search.value.trim(),results=$('results')
+ results.replaceChildren();feedback('')
+ if(!filter)return
+ const matches=rank(library,draft.snippets,filter)
+ if(!matches.length){feedback('No matches. Try another name or paste Lean.');return}
+ for(const {key,title} of matches){
+  results.append(button(title,()=>{
+   setPassage(key)
+   source.focus({preventScroll:true})
+  }))
+ }
 }
-$('jump').onclick=()=>{$('annotate').scrollIntoView({block:'start'});proofs.focus({preventScroll:true})}
-proofs.onchange=()=>{term=null;note.value='';source.scrollTop=0;drawCode();feedback('');update()}
+$('change').onclick=()=>{setPassage(null);search.focus()}
+$('jump').onclick=()=>{
+ $('annotate').scrollIntoView({block:'start'})
+ const target=passageId?source:search
+ target.focus({preventScroll:true})
+}
 $('attach').onclick=()=>{
  if(!range||!term||!proof())return
  const text=note.value.trim()
  const saved=proof().options?.find(o=>o.quote===term.quote)?.note
  const credit=saved?.match(/ — .+? \(agent\)$/)?.[0]
  const explanation=credit&&text!==saved&&text.endsWith(credit)?text.slice(0,-credit.length):text
- const link={...range,...term,source:proofs.value,note:explanation}
+ const link={...range,...term,source:passageId,note:explanation}
  try{
   const links=attach(draft.links,link,editing)
   validate({...draft,links},library)
@@ -200,11 +201,12 @@ $('paste').onclick=()=>{$('pasted').showModal();$('passage').focus()}
 $('dismiss').onclick=()=>$('pasted').close()
 $('import').onsubmit=e=>{
  e.preventDefault()
- const title=$('passage').value.trim(),code=$('snippet').value
- if(!title||!code.trim())return
+ const code=$('snippet').value
+ if(!code.trim())return
+ const title=$('passage').value.trim()||code.trim().split('\n')[0].slice(0,60)
  draft.snippets.push({title,code});dirty=true
- populate('local:'+(draft.snippets.length-1))
- proofs.onchange();$('pasted').close();e.target.reset()
+ $('pasted').close();e.target.reset()
+ setPassage('local:'+(draft.snippets.length-1))
  choose(0,code)
  if(range)feedback('The full passage is selected. Select a smaller part if you wish.')
 }
@@ -216,7 +218,7 @@ function download(name,body,type){
 }
 function load(data){
  draft=validate(data,library);prose.value=draft.text;title.value=draft.title
- populate(first.url);clearSelection();drawLinks();layout();dirty=false
+ clearSelection();drawLinks();layout();dirty=false
 }
 function discard(){return !dirty||confirm('Discard unsaved changes to the current draft?')}
 $('save').onclick=()=>{
@@ -231,7 +233,7 @@ $('file').onchange=async e=>{
  catch{feedback('Cannot open that draft. Check the file and proof versions.')}
 }
 $('clear').onclick=()=>{
- if(discard()){load({format:1,title:'',text:'',links:[],snippets:[]});title.focus()}
+ if(discard()){load(blank());title.focus()}
 }
 $('export').onclick=()=>download('article.html',article(draft,resources),'text/html;charset=utf-8')
 $('preview').onclick=()=>{

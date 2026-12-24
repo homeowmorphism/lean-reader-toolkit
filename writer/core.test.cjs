@@ -109,3 +109,10 @@ test('search lists a declaration ahead of references, and finds pasted code',()=
  assert.equal(rank(rows,[{title:'My lemma',code:'example : True := by trivial'}],'trivial')[0].key,'local:0')
  assert.equal(rank(rows,[],'unknown').length,0)
 })
+test('the writer starts without a passage and opens code only by explicit choice',()=>{
+ assert.doesNotMatch(html, /<select\b/i)
+ assert.match(html, /id="passage-view" hidden/)
+ assert.match(html, /id="explanation" hidden/)
+ assert.match(html, /id="results"><\/div>/)
+ assert.doesNotMatch(html, /Why seven\?/)
+})

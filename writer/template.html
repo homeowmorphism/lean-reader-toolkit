@@ -24,27 +24,40 @@
     <label for="prose" class="sr">Article text</label>
     <div class="paper">
       <div id="underlay" aria-hidden="true"></div>
-      <textarea id="prose" rows="5" spellcheck="true" placeholder="Write here. Select a few words to connect them to Lean."></textarea>
+      <textarea id="prose" rows="5" spellcheck="true" placeholder="Write here. Select a phrase to link it to Lean."></textarea>
     </div>
-    <section class="links" aria-label="Linked phrases">
-      <div class="linkhead"><h2>Linked phrases</h2><button id="jump" hidden>Choose Lean ↓</button></div>
+    <button id="jump" hidden>Link to Lean ↓</button>
+    <section id="links" hidden class="links" aria-label="Linked phrases">
+      <h2>Linked phrases</h2>
       <div id="linked"></div>
     </section>
   </section>
   <aside id="annotate" aria-label="Connect text to Lean">
-    <div class="section-top"><h2>Lean annotation</h2><button id="paste">+ Paste Lean</button></div>
-    <p id="instruction">Select words in your article, then choose the matching Lean expression.</p>
-    <div class="pair" id="pair"><span id="words"></span><span aria-hidden="true">↔</span><code id="expression"></code></div>
-    <label for="proofs">Lean passage <small id="status"></small></label>
-    <input id="search" type="search" aria-label="Filter passages by title or code" placeholder="Find a passage by title or code" hidden>
-    <select id="proofs"></select>
-    <div class="codebox">
-      <pre id="source" aria-label="Lean code. Choose a highlighted phrase or select text." tabindex="0"></pre>
-      <div id="choices" aria-label="Suggested expressions"></div>
+    <div class="section-top"><h2>Link to Lean</h2><button id="paste">Paste Lean</button></div>
+    <p id="words" hidden></p>
+    <div id="lookup">
+      <input id="search" type="search" aria-label="Search Lean" placeholder="Search by title or Lean code" autocomplete="off" spellcheck="false">
+      <div id="results"></div>
     </div>
-    <label for="note">Explanation <small>optional</small></label>
-    <textarea id="note" rows="3" placeholder="What would help a reader understand this step?"></textarea>
-    <div class="actions"><button id="attach" class="primary" disabled>Link phrase</button><button id="cancel" hidden>Cancel</button></div>
+    <div id="passage-view" hidden>
+      <div class="section-top">
+        <div><strong id="proof-title"></strong><small id="status"></small></div>
+        <button id="change">Change</button>
+      </div>
+      <div class="codebox">
+        <pre id="source" aria-label="Lean code. Choose a highlighted expression or select text." tabindex="0"></pre>
+        <div id="choices" aria-label="Suggested expressions"></div>
+      </div>
+      <p id="instruction"></p>
+      <div id="explanation" hidden>
+        <label for="note">Explanation <small>optional</small></label>
+        <textarea id="note" rows="3" placeholder="Add a note for your reader"></textarea>
+      </div>
+    </div>
+    <div class="actions" id="actions" hidden>
+      <button id="attach" class="primary" hidden>Link phrase</button>
+      <button id="cancel">Cancel</button>
+    </div>
     <p role="status" id="feedback"></p>
   </aside>
 </main>
@@ -53,7 +66,7 @@
   <form id="import">
     <h3 id="pasteTitle">Paste a Lean passage</h3>
     <p>The article will include this whole passage. You can highlight a few words in it. The writer keeps pasted code local and labels it “Unchecked”.</p>
-    <label for="passage">Passage name</label><input id="passage" placeholder="My lemma" required maxlength="120">
+    <label for="passage">Passage name</label><input id="passage" placeholder="Optional" maxlength="120">
     <label for="snippet">Lean code</label>
     <textarea id="snippet" rows="8" required spellcheck="false" placeholder="example (n : Nat) : n + 0 = n := by rfl"></textarea>
     <div class="actions"><button class="primary">Add passage</button><button type="button" id="dismiss">Cancel</button></div>
