@@ -26,7 +26,7 @@ The checker and [SubVerso adapter](lean_reader/Read.lean) are included in the Py
 
 ## Build a reading
 
-Use Python 3.10 or later. [build.py](build.py) emits one standalone file, `example/reading.html`. It uses the Python standard library. For a site with a strict content security policy, write the return values of `bundle` and `stylesheet` into separate files and use a deferred script and a stylesheet link.
+Use Python 3.10 or later. [build.py](build.py) emits a standalone page, `example/reading.html`, and a separate [Literature Links file](#export-literature-links). It uses the Python standard library. For a site with a strict content security policy, write the return values of `bundle` and `stylesheet` into separate files and use a deferred script and a stylesheet link.
 
 To build a small article using one definition from the example, run the following from the toolkit directory. The resulting page needs neither a compiler nor an editor service.
 
@@ -45,8 +45,8 @@ text = linked_sentence("prime", "Seven is a prime number.", {"prime": "Prime"}, 
 script = bundle(topics, {url: entry["code"]})
 Path("article.html").write_text(
     '<!doctype html><meta charset="utf-8"><title>Seven</title>'
-    f'<style>{stylesheet()}</style><main><p>{text}</p></main>{panel()}'
-    f'<script>{script}</script>'
+    f'<style>{stylesheet()}</style><body><main><p>{text}</p></main>{panel()}'
+    f'<script>{script}</script></body>', encoding='utf-8'
 )
 ```
 
@@ -63,6 +63,38 @@ The one-file example displays a source excerpt. It has no saved proof check. `li
 <script src="live/lean-live.js" defer></script>
 <lean-live>#eval 2 + 3</lean-live>
 ```
+
+## Export Literature Links
+
+Run `python3 -B build.py` to regenerate `example/literature-links.jsonl` alongside the sample page. Each line is a self-contained annotation in the [format maintained by the Literature Links contributors](https://github.com/mathlib-initiative/literature-links/blob/main/docs/spec.md). The `--stdout` option still emits only HTML.
+
+For the article above, add these lines after writing the page.
+
+```python
+from lean_reader.literature import annotations, jsonl
+
+html = Path("article.html").read_bytes().decode("utf-8")
+excerpts = {url: entry["code"]}
+links = annotations(html, "article.html", topics, excerpts)
+Path("literature-links.jsonl").write_bytes(jsonl(links).encode("utf-8"))
+```
+
+Use a relative URI for a sibling page or the canonical URL of a published article. Pass the final UTF-8 HTML with an explicit `body` and the same topics and excerpts used by `bundle`. The exporter reads the reader’s static markup, hashes the page and quotes each passage with enough context to distinguish repeated words. Whole passages point to the first section. Explicit phrase links use their own section and narrow the selection to its source lines. Other tabs and definition previews are left out.
+
+To pinpoint a phrase within a line, measure its excerpt once using the **original file bytes from the pinned commit**. Avoid checkout newline conversions.
+
+```python
+from lean_reader.literature import source_position
+
+raw = Path("original.lean").read_bytes()
+positions = {url: source_position(raw, url, excerpts[url], declaration="Nat.Prime")}
+links = annotations(html, "article.html", topics, excerpts, positions=positions)
+Path("literature-links.jsonl").write_bytes(jsonl(links).encode("utf-8"))
+```
+
+Save the mapping as JSON for offline builds, as in [example/positions.json](example/positions.json). Only supply a fully qualified `declaration` when it contains the selected terms. With `positions` enabled, a missing entry or changed excerpt stops the export. The half-open byte range counts from the start of the module. If a project lives below the repository root, pass `roots={repository_url: "subdirectory"}`. For `parallel` readings, include one URL per pair of texts in `parallel_sources`, in document order. Mark Lean phrases in source order.
+
+The exporter records author choices. It leaves mathematical equivalence and review status unspecified. To check file structure, install the [upstream checker](https://github.com/mathlib-initiative/literature-links#try-it) and run `literature-links validate example/literature-links.jsonl` with Python 3.11 or newer.
 
 ## Definition links
 

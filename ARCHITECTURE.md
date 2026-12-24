@@ -38,6 +38,8 @@ A type preview and a destination answer different questions. SubVerso can tell u
 
 ### 4. Publish static files
 
+The same phrase selections also feed an optional [Literature Links export](GUIDE.md#export-literature-links). The [exporter](lean_reader/literature.py) reads the final HTML and follows each marked phrase to its section in the topic data. For **prime order** it combines the offset of the excerpt in the pinned Lean file with the UTF-8 length of everything before `p.Prime` in the excerpt. The JSONL file travels alongside the article. The browser never needs to fetch it.
+
 [The bundler](lean_reader/__init__.py) can put the data into a single HTML file or write separate assets. [reader.js](lean_reader/reader.js) opens the selected passage, verifies the visible text against the prepared excerpt and applies the saved highlighting. Reading works offline. GitHub links require a connection.
 
 **Edit in Live Lean** is optional. [The component](live/lean-live.js) opens [Live Lean](https://live.lean-lang.org/) with a copy of the displayed code and setup. Its remote environment can differ from the pinned build. Edits there stay in that copy. The original article and check record remain unchanged.

@@ -1,0 +1,12 @@
+{
+  "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37": {
+    "declaration": "CFSG.Milestones.cat_native_realization_cyclic",
+    "digest": "c96f280ff2c3787b0340b16abdbc22bb2ba2db83660eb51d2567b807bb8b0092",
+    "start": 999
+  },
+  "https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L39-L41": {
+    "declaration": "CFSG.Milestones.cat_native_realization_alternating",
+    "digest": "e45f90af44bfe9230eb1fe3926313fde1bb7b806451030765ba602d90500827c",
+    "start": 1265
+  }
+}

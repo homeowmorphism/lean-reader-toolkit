@@ -44,6 +44,12 @@ Open the generated `example/reading.html` in a browser. Both links still work. T
 
 The same files work for people and agents. [Add your own passage](GUIDE.md#build-a-reading) or [propose a note](NOTES.md).
 
+## Share the links
+
+Each build also writes `example/literature-links.jsonl`. The four links in the sample are ready for other tools to read in the [Literature Links](https://github.com/mathlib-initiative/literature-links) format. For example, the record for **prime order** points to the seven bytes spelling `p.Prime` in the original Lean file at a fixed commit.
+
+[Export your article](GUIDE.md#export-literature-links) · [Browse CFSG-story’s annotations](https://github.com/homeowmorphism/CFSG-story/blob/main/dist/literature-links.jsonl)
+
 ## What runs where
 
 [![Authors choose the links. Lean and SubVerso prepare checked examples and the reader uses saved data. The live editor is optional.](docs/architecture.svg)](ARCHITECTURE.md)

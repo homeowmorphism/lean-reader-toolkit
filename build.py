@@ -7,6 +7,7 @@ from html import escape
 from urllib.parse import quote
 from lean_reader.checks import CheckPlan
 from lean_reader.notes import reviewed_gloss
+from lean_reader.literature import annotations, jsonl
 from lean_reader import live_script, bundle, linked_sentence, panel, stylesheet
 
 here = Path(__file__).parent
@@ -116,4 +117,7 @@ footer small{{display:block;font:.81rem/1.55 system-ui}}
 if args.stdout:
     sys.stdout.buffer.write(page.encode('utf-8'))
 else:
-    (here/'example/reading.html').write_text(page, encoding='utf-8')
+    links = annotations(page, 'reading.html', topics, excerpts,
+                        positions=json.loads(read('example/positions.json')))
+    (here/'example/reading.html').write_bytes(page.encode())
+    (here/'example/literature-links.jsonl').write_bytes(jsonl(links).encode())

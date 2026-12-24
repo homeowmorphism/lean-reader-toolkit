@@ -117,6 +117,11 @@ class ReaderTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             page = (root/'example/reading.html').read_text()
             self.assertIn('Every cyclic group of ', page)
+            from hashlib import sha256
+            links = (root/'example/literature-links.jsonl').read_bytes().splitlines()
+            self.assertEqual(len(links), 4)
+            self.assertEqual({json.loads(line)['subject'][0]['sha256'] for line in links},
+                             {sha256(page.encode()).hexdigest()})
             self.assertIn('data-word="0">prime order&', page)
             self.assertIn('data-word="1">simple&', page)
 
