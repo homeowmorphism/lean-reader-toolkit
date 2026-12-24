@@ -57,20 +57,74 @@ class ReaderTest(unittest.TestCase):
             bundle({'two':dict(items['two'],gloss=[('xx','not present')])},code)
         self.assertNotIn('</script>',bundle(items,{url:'-- </script>\n'+code[url]}))
 
-    def test_story_credits(self):
-        from tempfile import TemporaryDirectory
-        from writer.story import story_credits
-        with TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root/'assets').mkdir()
-            (root/'assets/Mathlib-credits.txt').write_text('Mathlib credit')
-            with self.assertRaises(FileNotFoundError):
-                story_credits(root)
-            (root/'assets/Declaration-credits.txt').write_text('Declaration credit -->')
-            text = story_credits(root)
-            self.assertIn('Mathlib credit', text)
-            self.assertIn('Declaration credit', text)
-            self.assertEqual(text.count('-->'), 1)
+    def test_linked_sentence(self):
+        from lean_reader import linked_sentence
+        topics = {'cyclic': {'gloss': [('p.Prime', 'prime'), ('IsSimpleGroup', 'simple')]}}
+        text = '<C> of prime order is simple.'
+        links = {'simple': 'IsSimpleGroup', 'prime order': 'p.Prime'}
+        html = linked_sentence('cyclic', text, links, topics)
+        self.assertIn('&lt;C&gt;', html)
+        self.assertIn('data-word="1">simple&', html)
+        self.assertLess(html.index('prime order'), html.index('simple'))
+        self.assertEqual(html.count('tabindex="0"'), 2)
+        self.assertEqual(html.count('role="button"'), 2)
+
+    def test_linked_sentence_rejects_invalid_mappings(self):
+        from lean_reader import linked_sentence
+        topics = {'cyclic': {'gloss': [('p.Prime', 'prime')]}}
+        for links in [{}, {'order':'missing'}, {'prime':'p.Prime'}, {'bogus':'p.Prime'},
+                      {'prime order':'p.Prime','order':'p.Prime'}]:
+            with self.subTest(links=links), self.assertRaises(ValueError):
+                linked_sentence('cyclic','prime order, prime number',links,topics)
+
+    def test_article_download_matches_edited_source(self):
+        import re, urllib.parse
+        here = Path(__file__).parent
+        html = (here/'demo.html').read_text()
+        data = re.search(r'data:application/json;charset=utf-8,([^"]+)', html)[1]
+        self.assertEqual(urllib.parse.unquote(data), (here/'example/article.json').read_text())
+        self.assertIn('download="article.json"', html)
+        self.assertIn('data-word="1">simple&', html)
+        self.assertNotIn('write.html', html)
+
+    def test_edit_and_rebuild(self):
+        """Rehearse the first edit in the README, then break one annotation."""
+        import shutil
+        import subprocess
+        import sys
+        import tempfile
+
+        here = Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('build.py', 'source.json', 'GUIDE.md', 'Lean-license.txt'):
+                shutil.copy(here/name, root)
+            for name in ('lean_reader', 'example', 'illustrations', 'live'):
+                shutil.copytree(here/name, root/name)
+            def build():
+                return subprocess.run([sys.executable, '-B', 'build.py'], cwd=root,
+                                      capture_output=True, text=True)
+            article = root/'example/article.json'
+            data = json.loads(article.read_text())
+            data['cyclic']['sentence'] = 'Every cyclic group of prime order is simple.'
+            article.write_text(json.dumps(data))
+            result = build()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            page = (root/'demo.html').read_text()
+            self.assertIn('Every cyclic group of ', page)
+            self.assertIn('data-word="0">prime order&', page)
+            self.assertIn('data-word="1">simple&', page)
+
+            data['cyclic']['sentence'] = 'Every cyclic group of order p is simple.'
+            article.write_text(json.dumps(data))
+            result = build()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('example/article.json: cyclic:', result.stderr)
+            self.assertIn('prime order', result.stderr)
+            self.assertEqual((root/'demo.html').read_text(), page)
+
+            article.write_text('{"cyclic": {}, "cyclic": {}}')
+            self.assertIn("duplicate key 'cyclic'", build().stderr)
 
     def test_stale_annotation_inputs(self):
         from lean_reader.checks import CheckPlan, fingerprint

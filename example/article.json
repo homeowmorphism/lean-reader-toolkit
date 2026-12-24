@@ -1,0 +1,20 @@
+{
+  "cyclic": {
+    "heading": "A clock with seven ticks",
+    "intro": "Start at zero and jump two ticks at a time. On a clock with six ticks you visit just three positions. Give the clock one more tick and the very same jump reaches every position.",
+    "sentence": "A cyclic group of prime order is simple.",
+    "links": {
+      "prime order": "p.Prime",
+      "simple": "IsSimpleGroup"
+    }
+  },
+  "alternating": {
+    "heading": "Five letters, sixty permutations",
+    "intro": "Swap 1 with 5, then 1 with 2. The result is the cycle (1 5 2). Two swaps make it even. It’s one of the 60 elements of the alternating group A₅.",
+    "sentence": "The alternating group on five or more letters is simple.",
+    "links": {
+      "five or more letters": "5 ≤ n",
+      "simple": "IsSimpleGroup"
+    }
+  }
+}

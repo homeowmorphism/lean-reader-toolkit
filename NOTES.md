@@ -26,7 +26,7 @@ Set `kind` to `agent` for an agent. Use the actual contributor name. The quote m
 
 ## Select a revision for publication
 
-A reviewer checks the explanation against the proof, its assumptions and any sources. The publisher controls the selection file. After review, copy the proposal into the notes list, run `review_digest(note)` from `lean_reader.notes` and record its value under that ID in the selection for the appropriate topic. The example binds numbered phrases to the selection order. To replace the first explanation, replace its entry in place. A new phrase also needs a corresponding numbered phrase in the article. See [build.py](build.py).
+A reviewer checks the explanation against the proof, its assumptions and any sources. The publisher controls the selection file. After review, copy the proposal into the notes list, run `review_digest(note)` from `lean_reader.notes` and record its value under that ID in the selection for the appropriate topic. The example pairs the Lean expression with the matching phrase in [article.json](example/article.json). If you change the expression, update the value in `links` as well. See [build.py](build.py).
 
 `reviewed_gloss` ignores unselected drafts and returns plain text with attribution. A changed excerpt, revised note, duplicate ID, missing selection, ambiguous quote or overlapping selection stops the build. Review any new version before updating the selection. The digest detects changed inputs. It cannot authenticate an author or determine mathematical truth.
 

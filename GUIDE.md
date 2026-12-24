@@ -1,10 +1,18 @@
 # Reading Lean alongside an article
 
-For a diagram and the route from one phrase to a declaration, see [Architecture](ARCHITECTURE.md). For plain-text authoring, download [write.html](write.html) and follow [the writer walkthrough](README.md#try-it-in-one-sentence).
+For a diagram and the route from one phrase to a declaration, see [Architecture](ARCHITECTURE.md). [Try one sentence](README.md#try-one-sentence) before building your own example.
 
 Open [demo.html](demo.html) locally. Select **prime order** or **five or more letters**. The Proof tab displays the exact lines checked with Lean. The Classification tab shows the corresponding clause of the larger theorem. Its source label indicates that this fragment has no separate Lean check.
 
 Use `?lean=KEY#SECTION` to open a reading directly. No remote editor starts on page load.
+
+## Change the sample
+
+Edit [example/article.json](example/article.json), then run `python3 -B build.py` from the toolkit root. Open `demo.html` in a browser. The **Download article.json** link gives you the same file that produced the page. Drop your edited copy into `example/` to rebuild using the supplied proofs, notes and illustrations.
+
+Each section has a heading, an introduction, a sentence and a mapping named `links`. Each key in that mapping must occur once in the sentence. Each value must name one selected Lean expression for that section. For instance, `"simple": "IsSimpleGroup"` connects the English adjective to the conclusion. Reordering phrases is fine. Missing or ambiguous matches stop the build. The example treats article fields as plain text.
+
+To change the explanations, follow [the notes workflow](NOTES.md). Changing a proof or its setup also requires [regenerating its check](#check-a-proof-with-lean-and-subverso). The example builder has two prepared topics. The library can also build articles with any number of topics.
 
 ## What to take
 
@@ -18,19 +26,22 @@ The checker and [SubVerso adapter](lean_reader/Read.lean) are included in the Py
 
 ## Build a reading
 
-Use Python 3.10 or later. [build.py](build.py) emits the standalone writer and the reading demo as separate HTML files. It uses the Python standard library. For a site with a strict content security policy, write the return values of `bundle` and `stylesheet` into separate files and use a deferred script and a stylesheet link.
+Use Python 3.10 or later. [build.py](build.py) emits one standalone file, `demo.html`. It uses the Python standard library. For a site with a strict content security policy, write the return values of `bundle` and `stylesheet` into separate files and use a deferred script and a stylesheet link.
 
 To build a small article using one definition from the demo, run the following from the toolkit directory. The resulting page needs neither a compiler nor an editor service.
 
 ```python
 from pathlib import Path
 import json
-from lean_reader import bundle, mark_proofs, panel, stylesheet
+from lean_reader import bundle, linked_sentence, panel, stylesheet
 
 entry = json.loads(Path("source.json").read_text())["Nat.Prime"]
 url = entry["source"]
-topics = {"prime": {"title": "Prime numbers", "sections": [("Definition", url)]}}
-text = mark_proofs("Seven is a {{prime|~prime~ number}}.", topics)
+topics = {"prime": {
+    "title": "Prime numbers", "sections": [("Definition", url)],
+    "gloss": [("Prime", "Mathlib’s definition for natural numbers.")]
+}}
+text = linked_sentence("prime", "Seven is a prime number.", {"prime": "Prime"}, topics)
 script = bundle(topics, {url: entry["code"]})
 Path("article.html").write_text(
     '<!doctype html><meta charset="utf-8"><title>Seven</title>'
@@ -38,6 +49,8 @@ Path("article.html").write_text(
     f'<script>{script}</script>'
 )
 ```
+
+The one-file example displays a source excerpt. It has no saved proof check. `linked_sentence(key, text, links, topics)` handles plain prose. For trusted HTML and a custom layout, the lower-level `mark_proofs` helper is also available.
 
 1. Start with a public Lean file at a particular Git commit or release. Record a line range of the form `https://github.com/OWNER/PROJECT/blob/REVISION/Path.lean#L10-L15`. Use a full lowercase commit hash when possible. Version tags such as `v4.36.0` are supported but can be moved.
 2. Use `source_slice(file_text, url)` for an excerpt or `declaration(file_text, url, hint)` for an indexed name. Give these functions the complete file from the cited revision. They check the range and slice the text locally. They cannot authenticate the file you give them.
@@ -50,18 +63,6 @@ Path("article.html").write_text(
 <script src="live/lean-live.js" defer></script>
 <lean-live>#eval 2 + 3</lean-live>
 ```
-
-## Use the full CFSG-story library
-
-The starter writer works by itself. To use the rest of the story’s passages, supply a trusted local build of [CFSG-story](https://github.com/homeowmorphism/CFSG-story) and choose an output path outside this repository.
-
-```sh
-python3 -B build.py --story-dist ../CFSG-story/dist --story-output ../CFSG-Writer.html
-```
-
-[The importer](writer/story.py) reads the JSON in `margin.js`, verifies the build’s file fingerprints for `source-index.js` and `lean-annotations.js`, then passes the recorded proof data through the same checks as the starter. Every excerpt keeps its original source. A source excerpt without an independent check stays labelled **Source excerpt**. In this edition, search for a title or a fragment of Lean, choose a passage and select the part to highlight.
-
-Keep the expanded writer and its exported articles private unless you can share all the included source material. They embed the story’s whole proof library and definition index. Drafts reference built-in passages by pinned URL. Reopen a draft in the edition that supplied those URLs.
 
 ## Definition links
 

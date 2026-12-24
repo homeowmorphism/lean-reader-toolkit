@@ -1,6 +1,6 @@
 # How a sentence finds its proof
 
-[Writer](write.html) · [Reading demo](demo.html) · [Build guide](GUIDE.md) · [CFSG-story](https://github.com/homeowmorphism/CFSG-story)
+[Reading demo](demo.html) · [Example source](example/article.json) · [Build guide](GUIDE.md) · [CFSG-story](https://github.com/homeowmorphism/CFSG-story)
 
 ![The author chooses a phrase and a Lean expression. The build combines checked examples and an index. The browser uses those files offline and can open an online editor on request.](docs/architecture.svg)
 
@@ -12,9 +12,11 @@ Open the downloaded demo and choose **prime order**. The reader opens [Axiom’s
 
 ### 1. Record the link
 
-The [plain-text writer](writer/app.js) records two selections, one in the article and one in a Lean passage. [Its draft format](writer/core.js) retains positions to distinguish repeated words. Rewriting a linked phrase removes the association. Pasted code carries an **Unchecked** label. Saving a draft or exporting an article never compiles a paste.
+The first section of [article.json](example/article.json) contains a plain sentence and a mapping from words to Lean expressions. The entry `"prime order": "p.Prime"` connects the phrase to the assumption. The label `cyclic` selects the proof in [proofs.json](example/proofs.json).
 
-The [demo build](build.py) makes the same kind of link from files. An author or agent supplies a source URL pinned to a revision, a literal expression, a note and the matching phrase in the article. The [example notes](example/notes.json) and [selection](example/selected.json) show the review workflow. Changing a selected note invalidates its saved approval. [Propose a note](NOTES.md).
+[The builder](build.py) loads the [selected notes](example/selected.json) for the proof. Each [note](example/notes.json) names a source revision, an exact expression, an explanation and a contributor. [The note checker](lean_reader/notes.py) verifies the source fingerprint and selection. Changing a selected note invalidates its saved approval. The sample notes are agent-written examples. [Propose a note](NOTES.md).
+
+[linked_sentence](lean_reader/markup.py) finds each phrase in the prose and its expression in the topic’s annotations. It escapes the text and gives each link a keyboard control. It rejects missing, ambiguous and overlapping selections. A person still needs to check that the sentence and formal statement agree.
 
 ### 2. Check selected examples at build time
 
@@ -46,6 +48,6 @@ A type preview and a destination answer different questions. SubVerso can tell u
 | --- | --- |
 | Reader, checker, SubVerso adapter, declaration lookup and Live Lean component | Chapters, graphics, bibliography and editorial choices |
 | Two starter proofs and their classification clauses | Source selections, setups, aliases and definitions for the full article |
-| Writer and [optional importer](writer/story.py) in the source checkout | A static build with separate passage, annotation and index files |
+| [One editable source file](example/article.json) and the [example build](build.py) | A static build with separate passage, annotation and index files |
 
-The Python wheel installs the reader package, including the Lean helpers and live component. Use the source checkout for the writer, examples, tests and standalone permutation utility. The [full-library build](GUIDE.md#use-the-full-cfsg-story-library) reads a local story build. Neither project needs to fetch the entire classification proof to display an article.
+The Python wheel installs the reader package, including the Lean helpers and live component. Use the source checkout for the demo, examples, tests and standalone permutation utility. Reading either article needs only a browser.

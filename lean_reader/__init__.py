@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import re
 
-from .markup import mark_proofs, opener, panel, parallel
+from .markup import linked_sentence, mark_proofs, opener, panel, parallel
 
 _ROOT = Path(__file__).parent
 _RANGE = re.compile(

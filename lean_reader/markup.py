@@ -6,6 +6,37 @@ def opener(key):
     if not re.fullmatch(r'[a-z0-9_-]+',key):
         raise ValueError(f"Invalid claim key {key!r}")
     return f'<button type="button" class="view-lean" data-open-lean="{key}" aria-expanded="false" aria-controls="lean-margin">{icon}<span>View in Lean</span></button>'
+def _claim(key, label):
+    return f'<span class="claim" tabindex="0" role="button" aria-expanded="false" aria-controls="lean-margin" data-lean="{key}" title="View in Lean">{label}<span class="assist"> View in Lean</span></span>'
+
+
+def linked_sentence(key, text, links, topics):
+    """Connect unique phrases of plain prose to exact Lean quotes in a topic's gloss."""
+    if key not in topics or not re.fullmatch(r'[a-z0-9_-]+', key):
+        raise ValueError(f'Unknown claim {key!r}')
+    quotes = [row[0] for row in topics[key].get('gloss', [])]
+    if not isinstance(text, str) or not isinstance(links, dict) or not links:
+        raise ValueError(f'{key} needs a sentence and phrase links')
+    spans = []
+    for words, quote in links.items():
+        if (not isinstance(words, str) or not words.strip() or text.find(words) == -1
+                or text.find(words) != text.rfind(words)):
+            raise ValueError(f'{key}: use a phrase that occurs once in the sentence: {words!r}')
+        if quotes.count(quote) != 1:
+            raise ValueError(f'{key}: expected one annotated Lean expression matching {quote!r}')
+        spans.append((text.index(words), words, quotes.index(quote)))
+    result, cursor = [], 0
+    for start, words, index in sorted(spans):
+        if start < cursor:
+            raise ValueError(f'{key}: overlapping phrase {words!r}')
+        result.append(html.escape(text[cursor:start]))
+        label = (f'<span class="ink-link"><span data-word="{index}">'
+                 f'{html.escape(words)}&#8288;{icon}</span></span>')
+        result.append(_claim(key, label))
+        cursor = start + len(words)
+    return ''.join(result) + html.escape(text[cursor:])
+
+
 def mark_proofs(body, available):
     def wrap(m):
         key,label=m.groups()
@@ -14,7 +45,6 @@ def mark_proofs(body, available):
         if notes:label=label[:notes.start()]
         if '<a ' in label or '[[' in label: raise ValueError('Keep links outside the claim')
         # Short, always visible underlined concepts within otherwise ordinary prose.
-        title="View in Lean"
         if '~' in label:
             if label.count('~')!=2: raise ValueError('Underline one phrase per claim')
             a,term,b=label.split('~')
@@ -22,7 +52,7 @@ def mark_proofs(body, available):
         elif 'data-word=' not in label:
             label+=f' <span aria-hidden="true" class="note-lean">{icon} Lean</span>'
         label=re.sub(r'\^(\d+)\^(.+?)\^',r'<span data-word="\1">\2</span>',label)
-        return f'<span class="claim" tabindex="0" role="button" aria-expanded="false" aria-controls="lean-margin" data-lean="{key}" title="{title}">{label}<span class="assist"> View in Lean</span></span>'+(notes[0] if notes else '')
+        return _claim(key, label)+(notes[0] if notes else '')
     return re.sub(r'\{\{([a-z0-9_-]+)\|(.+?)\}\}',wrap,body)
 def panel(index_url=None):
     if index_url and (index_url.startswith('//') or not re.fullmatch(r'[a-zA-Z0-9/_#.~-]+',index_url)):
