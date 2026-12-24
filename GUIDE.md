@@ -140,6 +140,14 @@ Pass a dictionary as the third argument of `bundle`. Its optional `symbols` map 
 
 `lean_reader.index.discover(files, excerpts, skip=...)` suggests definitions using cached source text. `lean_reader.locations.resolve_names(names)` looks up fully qualified names in the pinned Mathlib environment described below. It returns locations and signatures. Review ambiguous abbreviations and constructors. The index supports `spellings` for global mappings, `overrides` keyed by a source URL or its file URL, and `bindings` for earlier variables. Each binding row records the first applicable line, the introduction line and space-separated names. Compiler identities take priority for checked constants and locals. For source-only passages, inspect the results in context.
 
+An underlined name opens in the reader. A small ↗ cursor marks names whose ordinary click opens a GitHub declaration in a new tab. Keyboard focus shows the destination in the preview. Ctrl-click or ⌘-click an underlined name to open its pinned source directly.
+
+## Share the margin with references
+
+An article can present its bibliography in the same resizable margin. Create a hidden element with class `margin-reference` inside `#lean-margin`, after the Lean content. Include buttons with `data-back-lean` and `data-close-margin`. Keep the citation’s ordinary link to the bibliography as a fallback.
+
+After filling the reference, call `document.getElementById('lean-margin').showReference(link, reference)` on an unmodified click. The reader keeps the current definition and scroll position. **Back to Lean** or Escape returns to that definition. The close button dismisses the entire margin. The [CFSG-story example](https://github.com/homeowmorphism/CFSG-story/blob/main/ui.js) uses separate ink colors for the two kinds of sources.
+
 ## Check a proof with Lean and SubVerso
 
 [The example builder](build.py) uses `CheckPlan(excerpts, contexts, variants)`. Each context gives the exact `before` and `after` strings for one excerpt URL. A variant describes one substitution and the specific failure expected from Lean. The variants argument defaults to an empty dictionary. Supply trusted source and setup only. Running Lean can execute project code.

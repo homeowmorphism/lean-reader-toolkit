@@ -85,8 +85,8 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
   const source=tip.querySelector('small')
   source.hidden=!loc
   source.textContent=!loc?'':loc.owner+' · '+loc.lines+' · '+(data.external
-   ?(data.local?'Binder on GitHub ↗':'Definition on GitHub ↗')
-   :(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+' + click for GitHub')
+   ?'Opens GitHub in a new tab ↗'
+   :'Opens here · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click for GitHub')
   tip.style.maxHeight=height+'px'
   tip.style.width=width+'px'
   tip.style.left=left+'px'
@@ -191,7 +191,7 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
   el.className='lean-external'
   el.textContent=text
   el.dataset.destination=data.local?'binder':'definition'
-  el.setAttribute('aria-label',text+' · '+(data.local?'Binder':'Definition')+' on GitHub')
+  el.setAttribute('aria-label',text+' · '+(data.local?'Binder':'Definition')+' on GitHub (opens in a new tab)')
   if(data.keyword)el.classList.add('lean-keyword')
   if(data.signature)el.classList.add('lean-type')
   bindPreview(el,name,{...data,source,external:true})
@@ -380,7 +380,7 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
  }
  back.onclick=restore
  document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||get('live-lean').hasAttribute('open')||drawer.hidden||document.querySelector('dialog[open]'))return
+  if(e.key!=='Escape'||get('live-lean').hasAttribute('open')||drawer.hidden||drawer.querySelector('.margin-reference:not([hidden])')||document.querySelector('dialog[open]'))return
   if(!tip.hidden||pending){hide();e.preventDefault();e.stopImmediatePropagation()}
   else if(stack.length){restore();e.preventDefault();e.stopImmediatePropagation()}
  },true)

@@ -92,7 +92,7 @@ html:has(.with-lean){overflow-anchor:none}
 #lean-guide span+span{display:none}
 @media(hover:none),(pointer:coarse){#lean-guide span:first-child{display:none}#lean-guide span+span{display:inline}}
 #lean-text [data-word]{cursor:pointer}
-#lean-margin #lean-text .lean-name{font:inherit;color:#134f6d;text-decoration:underline dotted #7c9baa;text-underline-offset:.19em;text-decoration-thickness:1px;white-space:inherit;overflow-wrap:anywhere}
+#lean-margin #lean-text .lean-name{cursor:pointer;font:inherit;color:#134f6d;text-decoration:underline dotted #7c9baa;text-underline-offset:.19em;text-decoration-thickness:1px;white-space:inherit;overflow-wrap:anywhere}
 #lean-margin #lean-text .lean-name:is(:hover,:focus-visible,[aria-describedby]){color:#073657;background:#b9daeb;text-decoration:underline solid #164862}
 #lean-text .matched{box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #lean-text .matched .lean-name{font-weight:560}
@@ -110,7 +110,7 @@ html:has(.with-lean){overflow-anchor:none}
 #launch-lean:hover,#launch-lean:focus-visible{background:var(--blue);color:#fff}
 #live-lean{position:absolute;inset:0;display:block;visibility:hidden;pointer-events:none;--lean-paper:#fcf9ef;--lean-ink:var(--blue);--lean-height:100%;background:var(--lean-paper)}
 #live-lean[open]{visibility:visible;pointer-events:auto;z-index:2}
-#lean-margin:has(#live-lean[open]) .margin-body{display:none}
+#lean-margin:has(#live-lean[open]) > .margin-body{display:none}
 #live-lean[open]{position:relative;inset:auto;flex:1;min-height:0}
 #live-lean::part(toolbar){font-family:var(--sans);padding-inline:var(--gutter);min-height:39px;background:#f6f3e9}
 #live-lean::part(note){font:1.04rem/1.34 var(--roman);color:var(--ink);padding:11px var(--gutter);border-bottom:1px solid #c9d0cc}
@@ -157,6 +157,12 @@ html:has(#live-lean[expanded]){overflow:hidden}
 #lean-margin #launch-lean:is(:hover,:focus-visible){background:#0d3449}
 #lean-margin #lean-text.changed mark{background:#ffe2b8;color:#802b18}
 #lean-margin #lean-text .lean-external{cursor:pointer;text-decoration:none;color:inherit;font:inherit;overflow-wrap:anywhere}
+/* Only a normal click that leaves the reader gets the small arrow. Its tip is the hotspot. */
+@media (any-pointer:fine) and (forced-colors:none){
+ #lean-margin #lean-text .lean-external{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2 12.3 10 4.3H4V2H14V12H11.7V6L3.7 14Z' fill='%2314394e' stroke='white' stroke-width='1.8' paint-order='stroke' stroke-linejoin='round'/%3E%3C/svg%3E") 13 2,pointer;
+ }
+}
 #lean-margin #lean-text .lean-external.lean-keyword{color:#195c89;font-weight:620}
 #lean-margin #lean-text .lean-external:is(:hover,:focus-visible,[aria-describedby]){text-decoration:underline;text-underline-offset:.2em;background:#c9dfea;color:#073657}
 #lean-margin #lean-text .lean-type:is(:hover,:focus-visible,[aria-describedby]){background:#c9dfea}
@@ -170,6 +176,9 @@ html:has(#live-lean[expanded]){overflow:hidden}
 #lean-margin .margin-head #launch-lean{flex:none;font-size:.89rem;padding:6px 10px;white-space:nowrap}
 #lean-margin:has(#live-lean[open]) #launch-lean{display:none}
 #lean-margin .margin-head #lean-heading{min-width:0}
+/* Keep the underlying code and live frame at their current size while reading a citation. */
+#lean-margin:has(> .margin-reference:not([hidden])) > :is(.margin-head,.margin-body,#live-lean){visibility:hidden;pointer-events:none}
+.margin-reference:not([hidden]){position:absolute;inset:0;z-index:3;overflow:auto;overscroll-behavior:contain;background:inherit}
 @container leanhead (max-width:405px){
  .margin-head:has(#launch-lean:not([hidden]))>span{display:none}
  #lean-margin .margin-head #launch-lean{font-size:.85rem;padding-inline:8px}
