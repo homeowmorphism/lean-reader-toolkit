@@ -2,7 +2,9 @@
 
 Write an ordinary sentence. Select a few words and link them to an expression in a Lean proof. When someone clicks those words, the proof opens alongside the article with that expression highlighted.
 
-**[Get the writer](write.html)** · [Read the finished example](demo.html) · [Build with Python](GUIDE.md) · [CFSG-story](https://github.com/homeowmorphism/CFSG-story)
+**[Writer](write.html)** · [Reading demo](demo.html) · [Architecture](ARCHITECTURE.md) · [Build guide](GUIDE.md) · [CFSG-story](https://github.com/homeowmorphism/CFSG-story)
+
+The toolkit grew out of [CFSG-story](https://github.com/homeowmorphism/CFSG-story), an illustrated history of finite simple groups. Use the **writer** to annotate prose, the **reader** to follow a proof and the optional **Lean and SubVerso build** to prepare checked examples. Readers can open the resulting HTML offline.
 
 ## Try it in one sentence
 
@@ -34,11 +36,17 @@ Save your draft before closing the tab. The writer has no account, autosave or p
 
 ## How it works
 
-**You decide what the words mean.** Lean checks the formal code in its recorded context. The author is responsible for the English claim, its explanation and the match between them. For instance, the proof also establishes finiteness. The word “simple” points specifically to `IsSimpleGroup`.
+[![An author links prime order to p.Prime. The build saves checked annotations and a separate definition index. The browser can read both offline or start Live Lean on request.](docs/architecture.svg)](ARCHITECTURE.md)
 
-1. **The writer records two selections.** [The editor](writer/app.js) saves the words and their position in the article, the source of the proof, the selected code and its position, and your optional explanation. Positions distinguish repeated expressions. [The draft code](writer/core.js) shifts links when you type before them. Rewriting a linked phrase removes that link so you can check the new wording.
-2. **The checked examples come from a separate build.** [The source file](example/proofs.json) records the exact lines and surrounding imports and namespace. [The checker](lean_reader/checks.py) runs Lean and [a SubVerso exporter](lean_reader/Read.lean) to capture names, types, positions and diagnostics. A normal build reuses [saved results](example/checked.js) and rejects changes to the code, setup, source identifier or toolchain pins. See [how to rerun Lean](GUIDE.md#check-a-proof-with-lean-and-subverso).
-3. **The reader follows a link.** Preview and export use the same HTML generator. Clicking a phrase opens the saved passage and highlights its selected range. For prepared proofs, [the reader](lean_reader/browse.js) uses compiler information and [a definition index](example/index.json) to show previews. A definition can open in the margin or at its declaration on GitHub. Unresolved names stay plain.
+| When | What happens |
+| --- | --- |
+| Writing | You choose which occurrence of **prime order** points to `p.Prime`. [The writer](writer/core.js) keeps both selections. You are responsible for the mathematical correspondence. |
+| Preparing examples | [The checker](lean_reader/checks.py) runs Lean with the recorded setup. [Read.lean](lean_reader/Read.lean) uses SubVerso to extract the names and types in that same code. The build saves the results for offline use. |
+| Following a proof | [The reader](lean_reader/browse.js) combines those results with a separate [definition index](example/index.json). Clicking a name can open a local definition or a specific line on GitHub. The optional editor sends a copy to Live Lean. |
+
+**[Follow one phrase through the source code](ARCHITECTURE.md)** · [Regenerate the checks](GUIDE.md#check-a-proof-with-lean-and-subverso)
+
+The SubVerso adapter ships with the toolkit. Regenerating checks requires separate builds of Lean, Mathlib and SubVerso. The default build reuses the saved results and checks that the inputs still match. It runs without a compiler. The article uses its own HTML layout and needs no Verso installation.
 
 The [four starter notes](example/notes.json) were written by an agent. [The selection file](example/selected.json) identifies the versions included in the starter. The [contribution guide](NOTES.md) explains how a person or agent can propose a change. Notes you write in your draft belong to that article.
 
@@ -79,4 +87,4 @@ python3 -B build.py --story-dist ../CFSG-story/dist --story-output ../CFSG-Write
 
 To import the reader from another project, install this directory in a virtual environment with `python3 -m pip install .`. See the [guide](GUIDE.md) for a minimal example and the optional Lean build. No Lean installation is needed by readers.
 
-The reader was developed for [CFSG-story](https://github.com/homeowmorphism/CFSG-story). See [sources and permissions](GUIDE.md#sources-and-permissions) before redistributing excerpts.
+The Python package includes the reader, both Lean helpers and the Live Lean component. The writer, examples and tests are in the source checkout. See [sources and permissions](GUIDE.md#sources-and-permissions) before redistributing excerpts.

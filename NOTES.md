@@ -30,8 +30,4 @@ A reviewer checks the explanation against the proof, its assumptions and any sou
 
 `reviewed_gloss` ignores unselected drafts and returns plain text with attribution. A changed excerpt, revised note, duplicate ID, missing selection, ambiguous quote or overlapping selection stops the build. Review any new version before updating the selection. The digest detects changed inputs. It cannot authenticate an author or determine mathematical truth.
 
-## A possible wiki
-
-Start with a single action, **Suggest an explanation**, next to a selected Lean phrase. Show the exact source, a preview and the existing note during editing. Preserve the prior version and credit both the original author and the reviser. An agent could suggest a counterexample or flag an outdated explanation. A subject reviewer would choose what appears in the reading view.
-
-A shared service would need trusted identities, separate permissions for proposing and publishing, version history, moderation and a review queue. For a moved proof, look for the declaration in the new revision and ask a reviewer to confirm the proposed anchor. Keep the earlier edition available. None of those services run in this static example.
+Proposals are ordinary files. Share a draft with a reviewer using your existing workflow. The toolkit does not create pull requests or publish changes.

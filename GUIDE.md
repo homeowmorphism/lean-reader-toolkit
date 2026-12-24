@@ -1,6 +1,6 @@
 # Reading Lean alongside an article
 
-For plain-text authoring, download [write.html](write.html) and follow [the writer walkthrough](README.md#try-it-in-one-sentence).
+For a diagram and the route from one phrase to a declaration, see [Architecture](ARCHITECTURE.md). For plain-text authoring, download [write.html](write.html) and follow [the writer walkthrough](README.md#try-it-in-one-sentence).
 
 Open [demo.html](demo.html) locally. Select **prime order** or **five or more letters**. The Proof tab displays the exact lines checked with Lean. The Classification tab shows the corresponding clause of the larger theorem. Its source label indicates that this fragment has no separate Lean check.
 
@@ -14,7 +14,7 @@ Use `?lean=KEY#SECTION` to open a reading directly. No remote editor starts on p
 | [live/lean-live.js](live/lean-live.js) | A standalone web component that opens the remote editor, messages and proof goals on demand. | A short example and an available Lean Web project |
 | [permutations.js](permutations.js) | Enumerates a small permutation group and computes conjugacy class sizes from generators in plain JavaScript. | One or more permutations of the same set |
 
-The modules work independently. The small example includes two illustrations and two passages from CFSG-story. Nothing here requires its web server or source tree.
+The checker and [SubVerso adapter](lean_reader/Read.lean) are included in the Python package. You can use the live component and the permutation utility independently of the reader. The small example includes two illustrations and two passages from CFSG-story. Nothing here requires its web server or source tree.
 
 ## Build a reading
 
@@ -44,7 +44,7 @@ Path("article.html").write_text(
 3. Map each topic to a title, hint and one or more labelled source ranges in `sections`. A glossary item has a literal Lean phrase, an explanation and optionally a zero-based section number. In trusted article HTML, `{{key|A ~short phrase~ in context.}}` marks a claim. Use `~^0^short phrase^~` to connect the phrase to glossary item zero. Use one claim per line or several complete claims on a line.
 4. Call `mark_proofs(html, topics)` and add `opener(key)` wherever a separate button helps. Use a container with `data-lean-scope` to distinguish repeated copies of the same claim. Insert `panel()` once per document. The optional argument is a local source index link. Load the reader CSS and built script. This version reserves the reader IDs and classes in markup.py and uses the body class `with-lean` when open.
 5. To pair two short texts directly, use `parallel("{two} plus {three}", "{2} + {3}", ["First summand", "Second summand"])` with your own corresponding passages. Each brace pair needs one note. Use `&lcub;` and `&rcub;` for literal braces. Check every correspondence yourself.
-6. For live exercises, load the component before the reader script and add `example` to the topic. Omit the component to keep the page entirely static. Only the optional exercise uses remote Lean. The component can also be used alone.
+6. For **Edit in Live Lean**, load the component before the reader script and include a [checked passage and its context](#check-a-proof-with-lean-and-subverso). A separate exercise can also be supplied as the topic’s `example` string. The component only contacts the editor when opened. Omit it for offline reading alone.
 
 ```html
 <script src="live/lean-live.js" defer></script>
@@ -116,4 +116,4 @@ The following definitions are distributed under [Apache 2.0](Lean-license.txt). 
 - Mathlib at fc4f59e. IsSimpleGroup © 2021 Aaron Anderson. Subgroup and Subgroup.Normal © 2020 Kexing Ying. Nontrivial © 2020 Sébastien Gouëzel. Finite © 2022 Kyle Miller. Nat.Prime © 2015 Microsoft Corporation, by Leonardo de Moura, Jeremy Avigad and Mario Carneiro. Multiplicative © 2018 Mario Carneiro. ZMod © 2022 Eric Rodriguez. alternatingGroup © 2021 Aaron Anderson, by Aaron Anderson and Antoine Chambert-Loir.
 - Lean 4.36.0. Fin and Nat © 2020 Microsoft Corporation, by Leonardo de Moura and Mario Carneiro.
 
-The [web component](live/) opens an editor provided by [Lean Web](https://github.com/leanprover-community/lean4web). The server is separate. The private project code has no publication license.
+The [web component](live/) opens an editor provided by [Lean Web](https://github.com/leanprover-community/lean4web). The server is separate. The Apache license above covers the identified upstream material. The toolkit’s original code has no separate reuse license in this edition.

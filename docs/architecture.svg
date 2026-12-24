@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="472" viewBox="0 0 1024 472" role="img" aria-labelledby="title desc">
+<title id="title">How a sentence opens a Lean proof</title>
+<desc id="desc">An author connects prime order to p.Prime in a specific proof. At build time, Lean checks selected examples, SubVerso extracts annotations and a separate index supplies definitions. A static reader joins these inputs. Only the optional editor sends a copy to Live Lean.</desc>
+<defs>
+<style>
+text{fill:#252019;font-family:Georgia,"Times New Roman",serif;font-size:23px}
+.head{font:bold 15px Arial,sans-serif;letter-spacing:2px;fill:#903b26}
+.small{font:18px Arial,sans-serif;fill:#493e35}
+.mono{font:20px Menlo,Consolas,monospace;fill:#104c68}
+.title{font-size:29px;fill:#123f55}
+.line{fill:none;stroke:#41687a;stroke-width:1.8;marker-end:url(#arr)}
+</style>
+<marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8 2 4Z" fill="#41687a"/></marker>
+</defs>
+<rect width="1024" height="472" rx="10" fill="#fcf8ed"/>
+<path d="M28 26H996M28 31H996M28 441H996M28 446H996" fill="none" stroke="#bba783"/>
+<text class="head" x="36" y="67">AUTHOR</text>
+<text class="head" x="375" y="67">BUILD</text>
+<text class="head" x="723" y="67">BROWSER</text>
+<path d="M36 87H296M375 87H632M723 87H988" stroke="#bba783"/>
+<text x="36" y="128" class="title">Choose the link</text>
+<text x="36" y="177">A cyclic group of</text>
+<text x="36" y="209"><tspan fill="#104c68" text-decoration="underline" font-style="italic">prime order</tspan> is simple.</text>
+<path class="line" d="M92 223V254"/>
+<rect x="34" y="266" width="183" height="40" rx="3" fill="#e5eef0"/>
+<text class="mono" x="41" y="293">[Fact p.Prime]</text>
+<text class="small" x="36" y="350">Save the two selections</text>
+<text class="small" x="36" y="376">and the source revision.</text>
+<path class="line" d="M290 231H356"/>
+<text x="375" y="128" class="title">Prepare the page</text>
+<text x="375" y="178">Lean + SubVerso</text>
+<text class="small" x="375" y="207">Check selected examples.</text>
+<text class="small" x="375" y="233">Save names and types.</text>
+<path d="M375 263H632" stroke="#bba783"/>
+<text x="375" y="302">Definition index</text>
+<text class="small" x="375" y="331">Match names to excerpts</text>
+<text class="small" x="375" y="357">and GitHub line numbers.</text>
+<path class="line" d="M639 198H667V240H705"/>
+<path d="M639 321H667V240" fill="none" stroke="#41687a" stroke-width="1.8"/>
+<text x="723" y="128" class="title">Read offline</text>
+<text class="small" x="723" y="177">Click the words to open</text>
+<text class="small" x="723" y="203">the proof. Hover to see</text>
+<text class="small" x="723" y="229">a type. Follow a name</text>
+<text class="small" x="723" y="255">to its definition.</text>
+<path class="line" d="M737 274V316" stroke-dasharray="5 5"/>
+<text x="723" y="350" class="title">Edit online</text>
+<text class="small" x="723" y="379">Send a copy to Live Lean</text>
+<text class="small" x="723" y="405">only when requested.</text>
+</svg>

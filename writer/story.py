@@ -6,6 +6,16 @@ from lean_reader import line_range
 from lean_reader.checks import CheckPlan
 
 
+def story_credits(folder):
+    """Keep the source notices with the full library, including in exported HTML."""
+    files = ('Mathlib-credits.txt', 'Declaration-credits.txt')
+    notes = [(folder / 'assets' / name).read_text(encoding='utf-8') for name in files]
+    if not all(note.strip() for note in notes):
+        raise ValueError('The story build needs both source notices.')
+    body = '\n'.join(notes).replace('--', '- -')
+    return f'<!-- CFSG-story source notices\n{body}\n-->'
+
+
 def load_story(folder):
     values = {}
     for line in (folder / 'margin.js').read_text(encoding='utf-8').split('\n'):

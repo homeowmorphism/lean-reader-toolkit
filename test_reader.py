@@ -57,6 +57,32 @@ class ReaderTest(unittest.TestCase):
             bundle({'two':dict(items['two'],gloss=[('xx','not present')])},code)
         self.assertNotIn('</script>',bundle(items,{url:'-- </script>\n'+code[url]}))
 
+    def test_story_credits(self):
+        from tempfile import TemporaryDirectory
+        from writer.story import story_credits
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'assets').mkdir()
+            (root/'assets/Mathlib-credits.txt').write_text('Mathlib credit')
+            with self.assertRaises(FileNotFoundError):
+                story_credits(root)
+            (root/'assets/Declaration-credits.txt').write_text('Declaration credit -->')
+            text = story_credits(root)
+            self.assertIn('Mathlib credit', text)
+            self.assertIn('Declaration credit', text)
+            self.assertEqual(text.count('-->'), 1)
+
+    def test_stale_annotation_inputs(self):
+        from lean_reader.checks import CheckPlan, fingerprint
+        plan = CheckPlan(code, {url: {'before':'', 'after':''}})
+        record = {url: dict(digest=fingerprint(url, '', code[url], ''),
+                            tokens=[[0,3,'keyword','def','']], errors=[])}
+        plan.verify(record)
+        for prefix, text in [('import Mathlib', code[url]), ('', code[url]+' ')]:
+            changed = CheckPlan({url:text}, {url: {'before':prefix, 'after':''}})
+            with self.assertRaisesRegex(ValueError, 'Lean inputs changed'):
+                changed.verify(record)
+
     def test_demo_is_portable(self):
         here = Path(__file__).parent
         page = (here/'demo.html').read_text()

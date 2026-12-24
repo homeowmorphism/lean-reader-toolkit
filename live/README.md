@@ -8,7 +8,7 @@ Give readers a way to **change a line of mathematics and see what Lean says**, r
 
 ![A short mathematical passage followed by the Try in Live Lean button.](docs/standalone.jpg)
 
-The [standalone example](demo.html) starts with a question about simple groups. The reader can open a working editor by pressing **Try in Live Lean**. The example below shows the same component behind a custom button in [CFSG-story](https://github.com/homeowmorphism/CFSG-story).
+The [standalone example](demo.html) starts with a question about simple groups. The reader can open a working editor by pressing **Try in Live Lean**. In [the current demo](../demo.html), **Edit in Live Lean** opens the selected proof and its setup. The surrounding reader supplies the text, definitions and saved checks. [See where the component fits](../ARCHITECTURE.md).
 
 ## Earlier exercise example
 
@@ -52,7 +52,7 @@ example : (6 : ZMod 7) + 1 = 0 := by decide
 </lean-live>
 ```
 
-From this repository, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit the [standalone demo](http://127.0.0.1:8000/demo.html). For custom buttons, hosting and privacy, see the [integration guide](docs/usage.md).
+From the `live/` directory, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit the [standalone demo](http://127.0.0.1:8000/demo.html). For custom buttons, hosting and privacy, see the [integration guide](docs/usage.md).
 
 ## Use it with a source reader
 

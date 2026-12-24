@@ -109,7 +109,7 @@ main{padding:clamp(25px,7vw,90px) 0;width:min(88%,42rem);margin:auto;overflow-wr
 h1{font:500 clamp(2.3rem,4.4vw,3.7rem)/1.1 Georgia,serif;letter-spacing:-.045em;margin:0 0 .55em}
 .article{white-space:pre-wrap}
 """
-def write_editor(path, library, excerpts, index, checks, records, repos):
+def write_editor(path, library, excerpts, index, checks, records, repos, notices=credits):
     reader = bundle({}, excerpts, index, checks=checks, annotations=records,
                     inline_annotations=True, example_provider=bridge, repositories=repos)
     for entry in library:
@@ -117,9 +117,9 @@ def write_editor(path, library, excerpts, index, checks, records, repos):
                            else 'Source excerpt')
     resources = dict(
         library=library, icon=icon, styles='<style>'+stylesheet()+article_css+'</style>',
-        reader=panel()+'<script>'+live_script()+'</script><script>'+reader+'</script>'+credits)
+        reader=panel()+'<script>'+live_script()+'</script><script>'+reader+'</script>'+notices)
     writer = (read('writer/template.html')
-              .replace('__CREDITS__', credits)
+              .replace('__CREDITS__', notices)
               .replace('__STYLE__', read('writer/style.css'))
               .replace('__CORE__', read('writer/core.js'))
               .replace('__APP__', read('writer/app.js'))
@@ -134,7 +134,7 @@ write_editor(here/'write.html', sample, excerpts, index, checks, records,
              {'lean4':'Lean', 'mathlib4':'Mathlib', 'CFSG':'Axiom'})
 
 if args.story_dist:
-    from writer.story import load_story
+    from writer.story import load_story, story_credits
     entries, texts, definitions, plan, annotations, repos = load_story(args.story_dist)
     # Retain the two starter proofs and their selected notes when a source is shared.
     library = []
@@ -146,5 +146,6 @@ if args.story_dist:
         extra = [o for o in original['options'] if o['quote'] not in quotes]
         library.append(dict(starter, options=starter['options'] + extra))
     library.extend(sorted(entries.values(), key=lambda e:e['title'].casefold()))
-    write_editor(args.story_output, library, texts, definitions, plan, annotations, repos)
+    write_editor(args.story_output, library, texts, definitions, plan, annotations, repos,
+                 credits + story_credits(args.story_dist))
     print(f'Loaded {len(library)} passages including {len(plan.contexts)} checked proofs.')
