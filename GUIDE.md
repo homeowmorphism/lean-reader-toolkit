@@ -2,13 +2,13 @@
 
 For a diagram and the route from one phrase to a declaration, see [Architecture](ARCHITECTURE.md). [Try one sentence](README.md#try-one-sentence) before building your own example.
 
-Open [demo.html](demo.html) locally. Select **prime order** or **five or more letters**. The Proof tab displays the exact lines checked with Lean. The Classification tab shows the corresponding clause of the larger theorem. Its source label indicates that this fragment has no separate Lean check.
+[CFSG-story](https://homeowmorphism.com/CFSG-story/) is the demo. On the home page, choose **Explore the groups**, **Cyclic groups**, then **prime order**. The **Simplicity** tab shows the checked proof. Follow a name into its definition and use **Back** to resume reading.
 
 Use `?lean=KEY#SECTION` to open a reading directly. No remote editor starts on page load.
 
 ## Change the sample
 
-Edit [example/article.json](example/article.json), then run `python3 -B build.py` from the toolkit root. Open `demo.html` in a browser. The **Download article.json** link gives you the same file that produced the page. Drop your edited copy into `example/` to rebuild using the supplied proofs, notes and illustrations.
+The authoring exercise isolates two proofs from CFSG-story. Edit [example/article.json](example/article.json), then run `python3 -B build.py` from the toolkit root. Open `example/reading.html` in a browser. The **Download article.json** link gives you the same file that produced the page. Drop your edited copy into `example/` to rebuild using the supplied proofs, notes and illustrations.
 
 Each section has a heading, an introduction, a sentence and a mapping named `links`. Each key in that mapping must occur once in the sentence. Each value must name one selected Lean expression for that section. For instance, `"simple": "IsSimpleGroup"` connects the English adjective to the conclusion. Reordering phrases is fine. Missing or ambiguous matches stop the build. The example treats article fields as plain text.
 
@@ -26,9 +26,9 @@ The checker and [SubVerso adapter](lean_reader/Read.lean) are included in the Py
 
 ## Build a reading
 
-Use Python 3.10 or later. [build.py](build.py) emits one standalone file, `demo.html`. It uses the Python standard library. For a site with a strict content security policy, write the return values of `bundle` and `stylesheet` into separate files and use a deferred script and a stylesheet link.
+Use Python 3.10 or later. [build.py](build.py) emits one standalone file, `example/reading.html`. It uses the Python standard library. For a site with a strict content security policy, write the return values of `bundle` and `stylesheet` into separate files and use a deferred script and a stylesheet link.
 
-To build a small article using one definition from the demo, run the following from the toolkit directory. The resulting page needs neither a compiler nor an editor service.
+To build a small article using one definition from the example, run the following from the toolkit directory. The resulting page needs neither a compiler nor an editor service.
 
 ```python
 from pathlib import Path
@@ -66,15 +66,15 @@ The one-file example displays a source excerpt. It has no saved proof check. `li
 
 ## Definition links
 
-Pass a dictionary as the third argument of `bundle`. Its optional `symbols` map contains local definitions with `source`, `code` and `hint`. Its `aliases` map joins alternative spellings to those names. The optional `locations` map provides direct links to pinned GitHub declaration lines and `signatures` holds previews. The reader gives local definitions priority. Unresolved names stay plain. For an example, see [the demo index](example/index.json). Use `source_index=Path("source-index.js")` to load a large index only when the reader first opens.
+Pass a dictionary as the third argument of `bundle`. Its optional `symbols` map contains local definitions with `source`, `code` and `hint`. Its `aliases` map joins alternative spellings to those names. The optional `locations` map provides direct links to pinned GitHub declaration lines and `signatures` holds previews. The reader gives local definitions priority. Unresolved names stay plain. For an example, see [the example index](example/index.json). Use `source_index=Path("source-index.js")` to load a large index only when the reader first opens.
 
 `lean_reader.index.discover(files, excerpts, skip=...)` suggests definitions using cached source text. `lean_reader.locations.resolve_names(names)` looks up fully qualified names in the pinned Mathlib environment described below. It returns locations and signatures. Review ambiguous abbreviations and constructors. The index supports `spellings` for global mappings, `overrides` keyed by a source URL or its file URL, and `bindings` for earlier variables. Each binding row records the first applicable line, the introduction line and space-separated names. Compiler identities take priority for checked constants and locals. For source-only passages, inspect the results in context.
 
 ## Check a proof with Lean and SubVerso
 
-[The demo builder](build.py) uses `CheckPlan(excerpts, contexts, variants)`. Each context gives the exact `before` and `after` strings for one excerpt URL. A variant describes one substitution and the specific failure expected from Lean. The variants argument defaults to an empty dictionary. Supply trusted source and setup only. Running Lean can execute project code.
+[The example builder](build.py) uses `CheckPlan(excerpts, contexts, variants)`. Each context gives the exact `before` and `after` strings for one excerpt URL. A variant describes one substitution and the specific failure expected from Lean. The variants argument defaults to an empty dictionary. Supply trusted source and setup only. Running Lean can execute project code.
 
-The optional checker uses Lean 4.36.0, [Mathlib at fc4f59e](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842) and [SubVerso at d2bedd2](https://github.com/leanprover/subverso/tree/d2bedd2af4a6fed903c47d21c7fc86a86f930d3f). With matching built checkouts, set `MATHLIB_ROOT` to the Mathlib checkout. Build the exporter and regenerate the demo with the following commands.
+The optional checker uses Lean 4.36.0, [Mathlib at fc4f59e](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842) and [SubVerso at d2bedd2](https://github.com/leanprover/subverso/tree/d2bedd2af4a6fed903c47d21c7fc86a86f930d3f). With matching built checkouts, set `MATHLIB_ROOT` to the Mathlib checkout. Build the exporter and regenerate the example with the following commands.
 
 ```sh
 export ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0
@@ -106,7 +106,7 @@ python3 -B -m unittest
 node --test navigation.test.cjs permutations.test.cjs live/test.cjs
 ```
 
-Use Node 18+ for the JavaScript tests. With Lean 4.36.0, run `lean Example.lean` and `lean Alternating.lean`. They print the walks on seven and six ticks and the images of the five letters. Neither calculation requires Mathlib. The hosted editor uses the version installed on its server.
+Use Node 18+ for the JavaScript tests. The navigation test builds the article in memory with `python3`. Set `PYTHON` to use a different Python executable. With Lean 4.36.0, run `lean Example.lean` and `lean Alternating.lean`. They print the walks on seven and six ticks and the images of the five letters. Neither calculation requires Mathlib. The hosted editor uses the version installed on its server.
 
 ## Sources and permissions
 

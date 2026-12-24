@@ -1,6 +1,6 @@
 # How a sentence finds its proof
 
-[Reading demo](demo.html) · [Example source](example/article.json) · [Build guide](GUIDE.md) · [CFSG-story](https://github.com/homeowmorphism/CFSG-story)
+[CFSG-story demo](https://homeowmorphism.com/CFSG-story/) · [Example source](example/article.json) · [Build guide](GUIDE.md)
 
 ![The author chooses a phrase and a Lean expression. The build combines checked examples and an index. The browser uses those files offline and can open an online editor on request.](docs/architecture.svg)
 
@@ -8,11 +8,11 @@
 
 > A cyclic group of **prime order** is **simple**.
 
-Open the downloaded demo and choose **prime order**. The reader opens [Axiom’s proof, lines 34–37](https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37). The hypothesis `[Fact p.Prime]` makes primality available to Lean. Choose **simple** and the highlight moves to `IsSimpleGroup`. The full conclusion also asserts finiteness. An author chose which words refer to which part of the statement. That choice needs mathematical review.
+In CFSG-story, choose **Explore the groups**, then **Cyclic groups**. Select **prime order** in the first paragraph. The reader opens [Axiom’s proof, lines 34–37](https://github.com/AxiomMath/CFSG/blob/b74053fde8c09f763d5537cedc5270ef8a8676b0/CFSG/Milestones/CAT_native_realization.lean#L34-L37). The hypothesis `[Fact p.Prime]` makes primality available to Lean. Choose **simple** and the highlight moves to `IsSimpleGroup`. The full conclusion also asserts finiteness. An author chose which words refer to which part of the statement. That choice needs mathematical review.
 
 ### 1. Record the link
 
-The first section of [article.json](example/article.json) contains a plain sentence and a mapping from words to Lean expressions. The entry `"prime order": "p.Prime"` connects the phrase to the assumption. The label `cyclic` selects the proof in [proofs.json](example/proofs.json).
+CFSG-story marks phrases in [its chapter source](https://github.com/homeowmorphism/CFSG-story/blob/main/atlas.py) and defines the Lean passages in [folio.py](https://github.com/homeowmorphism/CFSG-story/blob/main/folio.py). For a smaller authoring exercise, the toolkit supplies two proofs from the story. The first section of [article.json](example/article.json) contains a plain sentence and a mapping from words to Lean expressions. The entry `"prime order": "p.Prime"` connects the phrase to the assumption. The label `cyclic` selects the proof in [proofs.json](example/proofs.json).
 
 [The builder](build.py) loads the [selected notes](example/selected.json) for the proof. Each [note](example/notes.json) names a source revision, an exact expression, an explanation and a contributor. [The note checker](lean_reader/notes.py) verifies the source fingerprint and selection. Changing a selected note invalidates its saved approval. The sample notes are agent-written examples. [Propose a note](NOTES.md).
 
@@ -32,7 +32,7 @@ The button **Try p ≠ 0 instead** shows a recorded failure. The builder replace
 
 A type preview and a destination answer different questions. SubVerso can tell us which constant a checked occurrence denotes. A separate index tells the browser where to open it.
 
-- [index.py](lean_reader/index.py) finds candidate declarations in supplied source files. A project selects the ones to show locally. The demo combines [definition bodies](source.json) and [navigation data](example/index.json).
+- [index.py](lean_reader/index.py) finds candidate declarations in supplied source files. A project selects the ones to show locally. The authoring example combines [definition bodies](source.json) and [navigation data](example/index.json).
 - [Locations.lean](lean_reader/Locations.lean) asks Lean for the module and declaration range of a supplied name. [locations.py](lean_reader/locations.py) matches this to the pinned Lean or Mathlib source. Authors can add reviewed destinations for other repositories and contextual spellings.
 - [browse.js](lean_reader/browse.js) uses these records for hover, keyboard focus, local definitions, Back and GitHub navigation. Local variables can lead to their binders. A plain source excerpt relies on the selections and mappings available to that project. Unknown names can remain plain. No language server runs in the reader.
 
@@ -50,4 +50,4 @@ A type preview and a destination answer different questions. SubVerso can tell u
 | Two starter proofs and their classification clauses | Source selections, setups, aliases and definitions for the full article |
 | [One editable source file](example/article.json) and the [example build](build.py) | A static build with separate passage, annotation and index files |
 
-The Python wheel installs the reader package, including the Lean helpers and live component. Use the source checkout for the demo, examples, tests and standalone permutation utility. Reading either article needs only a browser.
+The Python wheel installs the reader package, including the Lean helpers and live component. Use the toolkit source checkout for the authoring example, tests and standalone permutation utility. The [full demo](https://homeowmorphism.com/CFSG-story/) needs only a browser.

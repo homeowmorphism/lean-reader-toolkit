@@ -8,11 +8,11 @@ Give readers a way to **change a line of mathematics and see what Lean says**, r
 
 ![A short mathematical passage followed by the Try in Live Lean button.](docs/standalone.jpg)
 
-The [standalone example](demo.html) starts with a question about simple groups. The reader can open a working editor by pressing **Try in Live Lean**. In [the current demo](../demo.html), **Edit in Live Lean** opens the selected proof and its setup. The surrounding reader supplies the text, definitions and saved checks. [See where the component fits](../ARCHITECTURE.md).
+The [standalone example](demo.html) starts with a question about simple groups. The reader can open a working editor by pressing **Try in Live Lean**. In [CFSG-story](https://homeowmorphism.com/CFSG-story/?lean=cyclic#cyclic), **Edit in Live Lean** opens the selected proof and its setup. The surrounding reader supplies the text, definitions and saved checks. [See where the component fits](../ARCHITECTURE.md).
 
 ## Earlier exercise example
 
-These screenshots illustrate a separate exercise. The [current article demo](../demo.html) opens a copy of the selected proof instead.
+These screenshots illustrate a separate exercise. The current version of CFSG-story opens the selected proof with its setup.
 
 **1. Read a claim.** The article below describes a clock with seven positions. The reader has opened the article’s source panel. It shows where prime order appears in Axiom’s proof. The article supplies this panel, the drawing and the link to the original file.
 
@@ -56,6 +56,6 @@ From the `live/` directory, run `python3 -m http.server 8000 --bind 127.0.0.1` a
 
 ## Use it with a source reader
 
-The [toolkit](../README.md) also provides an offline declaration reader. [CFSG-story](https://github.com/homeowmorphism/CFSG-story) uses both. Open the [article demo](../demo.html), select **prime order**, then choose **Edit in Live Lean**.
+The [toolkit](../README.md) also provides an offline declaration reader. [CFSG-story](https://github.com/homeowmorphism/CFSG-story) uses both. In the story, choose **Cyclic groups**, select **prime order**, then choose **Edit in Live Lean**.
 
 Run the component tests from this directory with `node --test test.cjs`.

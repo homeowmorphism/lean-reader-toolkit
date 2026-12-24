@@ -1,7 +1,8 @@
 // Exercise the same renderer across every declaration, including entries reached only by following other names.
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm'),path=require('node:path')
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8')
-const html=read('demo.html')
+const html=require('node:child_process').execFileSync(process.env.PYTHON || 'python3',
+  ['-B', path.join(__dirname,'build.py'), '--stdout'], {encoding:'utf8'})
 const load=key=>JSON.parse(html.split('const '+key+'=')[1].split(';\n')[0])
 const passages=load('extracts')
 const annotations=load('inlineReadings')

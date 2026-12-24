@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 import unittest
+import subprocess
+import sys
 from lean_reader import bundle, declaration, line_range, mark_proofs, opener, panel, parallel, source_slice
 from lean_reader.index import discover
 
@@ -13,6 +15,11 @@ code = {url: 'def twice (x : Nat) :=\n  x + x'}
 
 
 class ReaderTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        build = Path(__file__).resolve().with_name('build.py')
+        cls.page = subprocess.check_output([sys.executable, '-B', build, '--stdout']).decode('utf-8')
+
     def test_excerpt(self):
         self.assertEqual(source_slice(source, url), code[url])
         self.assertEqual(line_range(url), (2,3))
@@ -80,7 +87,7 @@ class ReaderTest(unittest.TestCase):
     def test_article_download_matches_edited_source(self):
         import re, urllib.parse
         here = Path(__file__).parent
-        html = (here/'demo.html').read_text()
+        html = self.page
         data = re.search(r'data:application/json;charset=utf-8,([^"]+)', html)[1]
         self.assertEqual(urllib.parse.unquote(data), (here/'example/article.json').read_text())
         self.assertIn('download="article.json"', html)
@@ -90,8 +97,6 @@ class ReaderTest(unittest.TestCase):
     def test_edit_and_rebuild(self):
         """Rehearse the first edit in the README, then break one annotation."""
         import shutil
-        import subprocess
-        import sys
         import tempfile
 
         here = Path(__file__).resolve().parent
@@ -110,7 +115,7 @@ class ReaderTest(unittest.TestCase):
             article.write_text(json.dumps(data))
             result = build()
             self.assertEqual(result.returncode, 0, result.stderr)
-            page = (root/'demo.html').read_text()
+            page = (root/'example/reading.html').read_text()
             self.assertIn('Every cyclic group of ', page)
             self.assertIn('data-word="0">prime order&', page)
             self.assertIn('data-word="1">simple&', page)
@@ -121,7 +126,7 @@ class ReaderTest(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('example/article.json: cyclic:', result.stderr)
             self.assertIn('prime order', result.stderr)
-            self.assertEqual((root/'demo.html').read_text(), page)
+            self.assertEqual((root/'example/reading.html').read_text(), page)
 
             article.write_text('{"cyclic": {}, "cyclic": {}}')
             self.assertIn("duplicate key 'cyclic'", build().stderr)
@@ -137,9 +142,9 @@ class ReaderTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Lean inputs changed'):
                 changed.verify(record)
 
-    def test_demo_is_portable(self):
+    def test_example_is_portable(self):
         here = Path(__file__).parent
-        page = (here/'demo.html').read_text()
+        page = self.page
         self.assertNotIn('<script src=',page)
         for key in ('cyclic', 'alternating'):
             self.assertIn(f'data-lean="{key}"', page)

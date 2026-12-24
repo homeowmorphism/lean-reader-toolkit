@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import argparse
+import sys
 from html import escape
 from urllib.parse import quote
 from lean_reader.checks import CheckPlan
@@ -35,7 +36,7 @@ for key, label in [('cyclic', 'Cyclic groups of prime order'), ('alternating', '
     sections = [('Proof', proofs[key]['source']), ('Classification', clauses[key]['source'])]
     topics[key] = dict(title=label, sections=sections,
         hint='Follow an underlined name to read its definition.',
-        notes={'Classification': 'This clause comes from the full classification theorem. It needs the surrounding project, so this demo shows the source without a separate Lean check.'},
+        notes={'Classification': 'This clause comes from the full classification theorem. It needs the surrounding project, so this example shows the source without a separate Lean check.'},
         gloss=reviewed_gloss(notes, selected[key], sections, excerpts))
 
 variant = dict(key='nonzero', original='[Fact p.Prime]', replacement='[NeZero p]',
@@ -48,6 +49,7 @@ checks = CheckPlan(excerpts, {p['source']:p['context'] for p in proofs.values()}
 records = here/'example/checked.js'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--subverso',type=Path,help='Recheck the proofs with this SubVerso checkout')
+parser.add_argument('--stdout', action='store_true', help='Write the article to standard output instead of example/reading.html')
 args = parser.parse_args()
 if set(article) != set(topics):
     parser.error('Each example needs one article section and one proof topic.')
@@ -111,4 +113,7 @@ footer small{{display:block;font:.81rem/1.55 system-ui}}
 <script>{script}</script>
 {credits}
 </body></html>"""
-(here/'demo.html').write_text(page, encoding='utf-8')
+if args.stdout:
+    sys.stdout.buffer.write(page.encode('utf-8'))
+else:
+    (here/'example/reading.html').write_text(page, encoding='utf-8')
