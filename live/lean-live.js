@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // A single-file component. All Lean evaluation is performed by the selected Lean Web server.
 ;(function () {
   'use strict'

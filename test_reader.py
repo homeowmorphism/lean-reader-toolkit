@@ -142,6 +142,15 @@ class ReaderTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Lean inputs changed'):
                 changed.verify(record)
 
+    def test_software_license(self):
+        here = Path(__file__).parent
+        license_text = (here/'LICENSE').read_text()
+        self.assertEqual(license_text, (here/'live/LICENSE').read_text())
+        self.assertEqual(license_text, (here/'Lean-license.txt').read_text())
+        self.assertEqual(json.loads((here/'live/package.json').read_text())['license'], 'Apache-2.0')
+        self.assertIn('Apache License, Version 2.0', self.page)
+        self.assertIn(license_text, self.page)
+
     def test_example_is_portable(self):
         here = Path(__file__).parent
         page = self.page

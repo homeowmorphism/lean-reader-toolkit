@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "lean-reader-toolkit"
-version = "0.3.0"
+version = "0.3.1"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 description = "Connect mathematical prose to annotated Lean source and pinned definitions."
 readme = "README.md"
 requires-python = ">=3.10"

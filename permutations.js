@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Exact enumeration for small finite permutation groups. Images are zero-based.
 // The sizes omit the identity class. A possible order need not occur as a subgroup.
 function permutationClasses(images,{maxOrder=10000}={}){

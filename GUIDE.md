@@ -110,6 +110,8 @@ Use Node 18+ for the JavaScript tests. The navigation test builds the article in
 
 ## Sources and permissions
 
+The toolkit’s original code is licensed under the [Apache License, Version 2.0](LICENSE). This license covers the reader code embedded in generated pages. It excludes prose, annotations, illustrations and screenshots. Third-party code and quoted Lean excerpts retain their own terms.
+
 [Source data](source.json) retains original lines and revision links. The two clauses and [two supporting proofs](example/proofs.json) come from AxiomMath/CFSG at b74053f. The [definition previews](example/index.json) include links to their precise source lines. The explanatory text and live exercises are separate. The illustrations come from [CFSG-story](https://github.com/homeowmorphism/CFSG-story).
 
 The following definitions are distributed under [Apache 2.0](Lean-license.txt). The credits below follow their source headers.
@@ -117,4 +119,4 @@ The following definitions are distributed under [Apache 2.0](Lean-license.txt). 
 - Mathlib at fc4f59e. IsSimpleGroup © 2021 Aaron Anderson. Subgroup and Subgroup.Normal © 2020 Kexing Ying. Nontrivial © 2020 Sébastien Gouëzel. Finite © 2022 Kyle Miller. Nat.Prime © 2015 Microsoft Corporation, by Leonardo de Moura, Jeremy Avigad and Mario Carneiro. Multiplicative © 2018 Mario Carneiro. ZMod © 2022 Eric Rodriguez. alternatingGroup © 2021 Aaron Anderson, by Aaron Anderson and Antoine Chambert-Loir.
 - Lean 4.36.0. Fin and Nat © 2020 Microsoft Corporation, by Leonardo de Moura and Mario Carneiro.
 
-The [web component](live/) opens an editor provided by [Lean Web](https://github.com/leanprover-community/lean4web). The server is separate. The Apache license above covers the identified upstream material. The toolkit’s original code has no separate reuse license in this edition.
+The [web component](live/) opens an editor provided by [Lean Web](https://github.com/leanprover-community/lean4web). The server is separate.

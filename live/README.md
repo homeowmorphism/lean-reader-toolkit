@@ -59,3 +59,7 @@ From the `live/` directory, run `python3 -m http.server 8000 --bind 127.0.0.1` a
 The [toolkit](../README.md) also provides an offline declaration reader. [CFSG-story](https://github.com/homeowmorphism/CFSG-story) uses both. In the story, choose **Cyclic groups**, select **prime order**, then choose **Edit in Live Lean**.
 
 Run the component tests from this directory with `node --test test.cjs`.
+
+## License
+
+The component’s original code is licensed under the [Apache License, Version 2.0](LICENSE). Include the license when redistributing the component. The prose and screenshots are separate from the software license. [Lean Web](https://github.com/leanprover-community/lean4web) retains its own terms.

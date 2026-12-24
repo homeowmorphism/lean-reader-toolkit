@@ -59,3 +59,9 @@ In the story, **Checked** means Lean accepted that passage in its recorded conte
 The Python package includes the static reader, Lean helpers and optional live component. Install it from this checkout in a virtual environment with `python3 -m pip install .`. Regenerating compiler data requires [Lean, Mathlib and SubVerso](GUIDE.md#check-a-proof-with-lean-and-subverso). The sample, tests and [permutation utility](permutations.js) are included in the source checkout.
 
 [Architecture](ARCHITECTURE.md) · [Test commands](GUIDE.md#check-a-clean-copy) · [Sources and permissions](GUIDE.md#sources-and-permissions)
+
+## License
+
+The toolkit’s original code is licensed under the [Apache License, Version 2.0](LICENSE). This includes the Python package, Lean helpers, JavaScript reader, stylesheets, Live Lean component and tests.
+
+The software license excludes explanatory prose, annotations, illustrations and screenshots, including content embedded in source files. Third-party code and quoted Lean excerpts retain their own terms. See [Sources and permissions](GUIDE.md#sources-and-permissions).
