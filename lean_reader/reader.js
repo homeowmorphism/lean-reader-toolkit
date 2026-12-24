@@ -59,6 +59,7 @@ const readings=Object.assign(Object.create(null),inlineReadings)
 let passage=null,loadingAnnotations=false,loadingIndex=false
 function showCode(){
  browser.hide()
+ browser.clearSelection()
  const {url,body,item,at,modified}=passage
  const variant=variants[url]
  const code=modified?body.replace(variant.original,()=>variant.replacement):body
@@ -87,7 +88,7 @@ function loadRecord(url,body,item=null,at=0){
    loadingAnnotations=false
    Object.assign(readings,script.readings)
    script.remove()
-   if(active)updateReading()
+   if(active){updateReading();requestAnimationFrame(browser.resumeHover)}
   }
   script.onerror=()=>{loadingAnnotations=false;script.remove()}
   document.head.append(script)
@@ -153,7 +154,7 @@ function loadSourceIndex(){
   Object.assign(browser.spellings,script.definitions.spellings)
   Object.assign(browser.signatures,script.definitions.signatures)
   Object.assign(browser.overrides,script.definitions.overrides)
-  if(active&&passage)showCode()
+  if(active&&passage){showCode();requestAnimationFrame(browser.resumeHover)}
   script.remove()
  }
  script.onerror=()=>{loadingIndex=false;script.remove()}
@@ -194,6 +195,15 @@ function updateOpeners(){
  }
 }
 const browser=declarationReader({drawer,reader,frame,view,link,buttons,phrase,section,loadRecord,updateReading,currentPassage:()=>passage})
+$('lean-guide').querySelector('.lean-modifier').textContent=browser.modifier
+// The cursor follows the actual destination. Ordinary clicks stay in the margin.
+function directSource(e){
+ if(!drawer.hidden)drawer.classList.toggle('direct-source',e.ctrlKey||e.metaKey)
+}
+document.addEventListener('keydown',directSource)
+document.addEventListener('keyup',directSource)
+frame.addEventListener('pointerenter',directSource)
+window.addEventListener('blur',()=>drawer.classList.remove('direct-source'))
 function phrase(item,index){
  word=index
  $('lean-hint').textContent=item.gloss[index][1]
@@ -313,6 +323,8 @@ function close(returnFocus=true){
  active=null
  updateOpeners()
  browser.hide()
+ browser.clearSelection()
+ drawer.classList.remove('direct-source')
  drawer.inert=true
  drawer.hidden=true
  document.body.classList.remove('with-lean')

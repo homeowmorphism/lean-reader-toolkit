@@ -74,8 +74,9 @@ def _validate(items, excerpts, index):
                 raise ValueError(f'No destination for {name}')
     for path, rows in index.get('bindings', {}).items():
         line_range(path+'#L1-L1')
-        for since, at, names in rows:
-            if min(since,at)<1 or not names.strip():
+        for since, at, names, *snippet in rows:
+            if (min(since,at)<1 or not names.strip() or len(snippet)>1
+                    or (snippet and (not isinstance(snippet[0], str) or not snippet[0].strip()))):
                 raise ValueError(f'Invalid binder for {path}')
     for alias, name in index['aliases'].items():
         if name not in index['symbols']:

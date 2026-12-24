@@ -4,6 +4,8 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
  const get=id=>document.getElementById(id)
  const heading=get('lean-heading'),hint=get('lean-hint')
  const back=get('lean-back'),tip=get('declaration-tip'),guide=get('lean-guide')
+ const inspect=get('lean-inspect')
+ const modifier=/Mac|iPhone|iPad/.test(globalThis.navigator?.platform)?'⌘':'Ctrl'
  const table=key=>Object.assign(Object.create(null),declarations[key])
  const sources=table('locations'),signatures=table('signatures'),spellings=table('spellings')
  const scope=table('bindings'),overrides=table('overrides')
@@ -12,7 +14,7 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
   Type:'A universe of types. Type on its own means Type 0.',
   '∀':'For every value of the specified type, the proposition holds.'
  }
- let stack=[],base,current=null,hot=null
+ let stack=[],base,current=null,hot=null,selected=null
  function info(source){
   const [file,range]=source.split('#'),repo=file.split('/')[4]
   const owner=repositories[repo]||repo
@@ -46,10 +48,43 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
   hot=null
   tip.hidden=true
  }
+ function clearSelection(focus=false){
+  if(!selected)return
+  const el=selected
+  selected=null
+  el.setAttribute('aria-expanded','false')
+  inspect.hidden=true
+  if(focus){el.focus({preventScroll:true});hide()}
+ }
+ // A short signature is useful even when the full declaration isn't bundled.
+ // Keep this selection independent of the transient hover and definition stack.
+ function inspectName(el){
+  hide()
+  if(selected===el){clearSelection(true);return}
+  clearSelection()
+  const {name,data}=previews.get(el)
+  selected=el
+  el.setAttribute('aria-expanded','true')
+  const {owner,lines}=info(data.source)
+  inspect.querySelector('strong').textContent=name
+  inspect.querySelector('code').textContent=data.signature||data.code||''
+  inspect.querySelector('p').textContent=data.hint||''
+  const source=inspect.querySelector('a')
+  source.href=data.source
+  source.title=owner+' · '+lines
+  source.setAttribute('aria-label','Open '+name+' on GitHub in a new tab')
+  const close=inspect.querySelector('button')
+  close.onclick=()=>clearSelection(true)
+  inspect.hidden=false
+  close.focus({preventScroll:true})
+  const screen=reader.getBoundingClientRect(), box=inspect.getBoundingClientRect()
+  if(box.bottom>screen.bottom)reader.scrollTop+=Math.min(box.bottom-screen.bottom+8,box.top-screen.top)
+ }
  function preview(a){
   cancelOpen()
   clearTimeout(closeTimer)
   if(!a.isConnected||drawer.hidden||!previews.has(a))return
+  if(a===selected){hide();return}
   if(hot===a&&!tip.hidden)return
   hot?.removeAttribute('aria-describedby')
   hot=a
@@ -84,9 +119,7 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
   tip.querySelector('p').textContent=data.hint||''
   const source=tip.querySelector('small')
   source.hidden=!loc
-  source.textContent=!loc?'':loc.owner+' · '+loc.lines+' · '+(data.external
-   ?'Opens GitHub in a new tab ↗'
-   :'Opens here · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click for GitHub')
+  source.textContent=!loc?'':loc.owner+' · '+loc.lines+' · '+(data.external?'Preview here':'Opens here')+' · '+modifier+'-click for GitHub'
   tip.style.maxHeight=height+'px'
   tip.style.width=width+'px'
   tip.style.left=left+'px'
@@ -96,14 +129,23 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
   const h=tip.offsetHeight
   tip.style.top=Math.max(8,Math.min(side?y-h/2:above?y-h:y,innerHeight-h-8))+'px'
  }
- function enter(e){
-  if(e.pointerType==='touch')return
-  const el=e.currentTarget
+ function schedule(el){
+  if(el===selected){hide();return}
   clearTimeout(closeTimer)
   cancelOpen()
   if(el===hot)return
   pending=el
   openTimer=setTimeout(()=>preview(el),hot?60:100)
+ }
+ function enter(e){
+  if(e.pointerType!=='touch')schedule(e.currentTarget)
+ }
+ // The pointer can stay on the same name across a tab switch or lazy redraw.
+ // In those cases the browser need not issue a second pointerenter.
+ function resumeHover(){
+  if(drawer.hidden||hot||pending||!document.hasFocus()||!matchMedia('(any-hover:hover)').matches)return
+  const el=view.querySelector(':is(a,.lean-type,.lean-keyword):hover')
+  if(el&&previews.has(el))schedule(el)
  }
  function delayedHide(e){
   if(e&&e.currentTarget!==tip&&e.currentTarget!==hot&&e.currentTarget!==pending)return
@@ -125,6 +167,10 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
  },{passive:true})
  reader.addEventListener('scroll',hide,{passive:true})
  frame.addEventListener('scroll',hide,{passive:true})
+ frame.addEventListener('pointermove',e=>{
+  if(!hot&&!pending&&e.pointerType==='mouse'&&e.target!==selected&&previews.has(e.target))schedule(e.target)
+ },{passive:true})
+ window.addEventListener('focus',()=>requestAnimationFrame(resumeHover))
  window.addEventListener('resize',hide)
  window.addEventListener('blur',hide)
  // Short editorial notes for the syntax used in the checked passages.
@@ -191,10 +237,20 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
   el.className='lean-external'
   el.textContent=text
   el.dataset.destination=data.local?'binder':'definition'
-  el.setAttribute('aria-label',text+' · '+(data.local?'Binder':'Definition')+' on GitHub (opens in a new tab)')
+  el.setAttribute('aria-label',text+' · preview '+(data.local?'binder':'definition')+' here')
+  el.setAttribute('aria-controls','lean-inspect')
+  el.setAttribute('aria-expanded','false')
   if(data.keyword)el.classList.add('lean-keyword')
   if(data.signature)el.classList.add('lean-type')
   bindPreview(el,name,{...data,source,external:true})
+  el.addEventListener('click',e=>{
+   e.stopPropagation()
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+   e.preventDefault()
+   const pair=el.closest('[data-word]')
+   if(!current&&pair)phrase(base.item,Number(pair.dataset.word))
+   inspectName(el)
+  })
   return el
  }
 
@@ -227,9 +283,10 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
   const [file,range]=url.split('#L')
   const line=i=>file+'#L'+(parseInt(range,10)+code.slice(0,i).split('\n').length-1)
   const runs=layout(code,tokens)
-  const bindings=new Map(),locals=new Map(),lines=code.split('\n')
+  const bindings=new Map(),locals=new Map(),binderLines=new Map(),lines=code.split('\n')
   const baseLine=parseInt(range,10)
-  for(const [since,at,terms] of scope[file]||[]){
+  for(const [since,at,terms,line] of scope[file]||[]){
+   if(line)binderLines.set(at,line)
    if(since<=baseLine)for(const t of terms.split(' '))locals.set(t,at)
   }
   // SubVerso records a binder per variable identity. For source-only
@@ -290,8 +347,10 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
    const target=found?data.source:local?(binder!=null?file+'#L'+binder:null):
     isHead?line(start):sources[canonical]
    if(sig)data.signature=local?token+' : '+sig:sig.replace(/\bReading\./g,'')
-   if(target&&!found&&!data.signature&&!local)data.code=signatures[canonical]||''
-   if(local&&binder!=null&&!data.signature)data.signature=lines[binder-baseLine]?.trim()||'Declared earlier in this file.'
+   if(target&&!found&&!data.signature&&!local){
+    data.code=signatures[canonical]||(isHead?lines[code.slice(0,start).split('\n').length-1].trim():'')
+   }
+   if(local&&binder!=null&&!data.signature)data.signature=lines[binder-baseLine]?.trim()||binderLines.get(binder)||'Declared on line '+binder+'.'
    data.local=local
    if(!target){
     // The optional index may still be in flight. Keep the text readable
@@ -382,7 +441,8 @@ function declarationReader({drawer,reader,frame,view,link,buttons,phrase,section
  document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||get('live-lean').hasAttribute('open')||drawer.hidden||drawer.querySelector('.margin-reference:not([hidden])')||document.querySelector('dialog[open]'))return
   if(!tip.hidden||pending){hide();e.preventDefault();e.stopImmediatePropagation()}
+  else if(selected){clearSelection(true);e.preventDefault();e.stopImmediatePropagation()}
   else if(stack.length){restore();e.preventDefault();e.stopImmediatePropagation()}
  },true)
- return {drawPassage,open,hide,sourceLink,sources,signatures,spellings,scope,overrides}
+ return {drawPassage,open,hide,clearSelection,resumeHover,modifier,sourceLink,sources,signatures,spellings,scope,overrides}
 }

@@ -162,50 +162,58 @@
       [
         28,
         28,
-        "G"
+        "G",
+        "variable {G : Type*} [Group G]"
       ]
     ],
     "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Defs.lean": [
       [
         62,
         62,
-        "G"
+        "G",
+        "variable {G : Type*} [Group G] {A : Type*} [AddGroup A]"
       ],
       [
         407,
         407,
-        "H"
+        "H",
+        "variable (H K : Subgroup G)"
       ],
       [
         649,
         649,
-        "H"
+        "H",
+        "variable (H : Subgroup G)"
       ],
       [
         668,
         668,
-        "g"
+        "g",
+        "variable {H} {S : Set G} {g : G}"
       ]
     ],
     "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Alternating.lean": [
       [
         67,
         67,
-        "α"
+        "α",
+        "variable (α : Type*) [Fintype α] [DecidableEq α]"
       ]
     ],
     "https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/Prelude.lean": [
       [
         24,
         24,
-        "u"
+        "u",
+        "universe u v w"
       ]
     ],
     "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/TypeTags/Basic.lean": [
       [
         35,
         35,
-        "α"
+        "α",
+        "variable {α : Type u} {β : Type v}"
       ]
     ]
   }

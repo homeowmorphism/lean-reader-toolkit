@@ -16,6 +16,8 @@ Open [Cyclic groups](https://homeowmorphism.com/CFSG-story/#cyclic). Try taking 
 2. Select **simple**. The highlight moves to `IsSimpleGroup` in the conclusion. Follow that name in the code to read its definition. **Back** returns to the proof.
 3. Choose **Try p ≠ 0 instead**. Lean now needs evidence that `p` is prime. Six explains why. The shifts by 0, 2 and 4 form a proper nontrivial normal subgroup of the six shifts.
 
+Hover over a name or focus it with the keyboard for a preview. Click `p.Prime` to read its definition, then click `Irreducible` to keep its signature visible below the code. Ctrl-click or ⌘-click either name to open its declaration on GitHub.
+
 [![CFSG-story pairs an English claim with the corresponding hypothesis in Lean.](docs/images/sentence.jpg)](https://homeowmorphism.com/CFSG-story/?lean=cyclic#cyclic)
 
 *The cyclic example in CFSG-story. Reading and the saved Lean checks work offline.*

@@ -69,7 +69,12 @@ def panel(index_url=None):
 <button id="try-assumption" type="button" aria-controls="lean-text check-row" hidden>Try a change</button>
 <pre id="lean-text" tabindex="0" aria-label="Lean source excerpt" aria-describedby="lean-guide"><code></code></pre>
 <div id="check-row"><span id="lean-availability" role="status"></span></div>
-<div id="lean-guide"><span>Hover to preview. Underlined names open here. Other names go to their definitions on GitHub.</span><span>Tap an underlined name to read it here. Other names go to their definitions on GitHub.</span></div>
+<div id="lean-inspect" hidden role="region" aria-labelledby="inspect-name">
+<button type="button" aria-label="Close preview">×</button>
+<strong id="inspect-name"></strong><code></code><p></p>
+<a target="_blank" rel="noopener" aria-label="Open on GitHub in a new tab">Open on GitHub ↗</a>
+</div>
+<div id="lean-guide"><span>Hover to preview. Click to explore here. <span class="lean-modifier">Ctrl</span>-click for GitHub.</span><span>Tap a name to read its definition or preview here.</span></div>
 <div class="reader-actions"><a id="lean-original" target="_blank" rel="noopener">Open source ↗</a>{index}</div>
 </div></aside>
 <div id="declaration-tip" role="tooltip" hidden><strong></strong><code></code><p></p><small></small></div>'''

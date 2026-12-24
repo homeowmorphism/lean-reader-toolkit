@@ -157,14 +157,21 @@ html:has(#live-lean[expanded]){overflow:hidden}
 #lean-margin #launch-lean:is(:hover,:focus-visible){background:#0d3449}
 #lean-margin #lean-text.changed mark{background:#ffe2b8;color:#802b18}
 #lean-margin #lean-text .lean-external{cursor:pointer;text-decoration:none;color:inherit;font:inherit;overflow-wrap:anywhere}
-/* Only a normal click that leaves the reader gets the small arrow. Its tip is the hotspot. */
+/* Only links that will leave the reader get the small arrow. Its tip is the hotspot. */
 @media (any-pointer:fine) and (forced-colors:none){
- #lean-margin #lean-text .lean-external{
+ #lean-margin.direct-source #lean-text a,#lean-margin #lean-inspect a,#lean-margin #lean-original{
   cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2 12.3 10 4.3H4V2H14V12H11.7V6L3.7 14Z' fill='%2314394e' stroke='white' stroke-width='1.8' paint-order='stroke' stroke-linejoin='round'/%3E%3C/svg%3E") 13 2,pointer;
  }
 }
 #lean-margin #lean-text .lean-external.lean-keyword{color:#195c89;font-weight:620}
-#lean-margin #lean-text .lean-external:is(:hover,:focus-visible,[aria-describedby]){text-decoration:underline;text-underline-offset:.2em;background:#c9dfea;color:#073657}
+#lean-margin #lean-text .lean-external:is(:hover,:focus-visible,[aria-describedby],[aria-expanded=true]){text-decoration:underline;text-underline-offset:.2em;background:#c9dfea;color:#073657}
+#lean-inspect{border-left:2px solid #386583;background:#f1f3ec;padding:10px 13px 12px;margin:10px 0;overflow-wrap:anywhere}
+#lean-inspect strong{color:var(--blue);display:block;font:600 .91rem/1.4 ui-monospace,monospace}
+#lean-inspect code{display:block;white-space:pre-wrap;font:.8rem/1.5 ui-monospace,monospace;margin:7px 0}
+#lean-inspect p{margin:5px 0;font:1.04rem/1.32 var(--roman)}
+#lean-inspect button{float:right;font:1.4rem/1 var(--sans);color:var(--blue);padding:3px 8px;margin:-5px -7px 0 5px}
+#lean-inspect a{font:560 .91rem/1.4 var(--sans)}
+#lean-inspect code:empty,#lean-inspect p:empty,#lean-inspect:not([hidden])+#lean-guide{display:none}
 #lean-margin #lean-text .lean-type:is(:hover,:focus-visible,[aria-describedby]){background:#c9dfea}
 #lean-margin #lean-guide{font-size:.83rem}
 #lean-margin #lean-text{max-height:48vh}
